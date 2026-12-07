@@ -215,7 +215,7 @@ export default function UsersList() {
 
   if (error) {
     return (
-      <AdminLayout>
+      <AdminLayout fullWidth>
         {header}
         <ErrorState message={error.message} />
       </AdminLayout>
@@ -225,7 +225,7 @@ export default function UsersList() {
   const tileValue = (value: number) => (isLoading ? <Skeleton className="h-8 w-16" /> : value);
 
   return (
-    <AdminLayout>
+    <AdminLayout fullWidth>
       {header}
 
       <div className="space-y-4">
@@ -333,6 +333,7 @@ export default function UsersList() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-12 text-right">{t.common.rowNumber}</TableHead>
                 <SortableTableHead sortKey="name" sort={sort} onSort={toggleSort}>
                   {t.common.name}
                 </SortableTableHead>
@@ -360,14 +361,14 @@ export default function UsersList() {
               {isLoading ? (
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow key={index}>
-                    <TableCell colSpan={7}>
+                    <TableCell colSpan={8}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))
               ) : filteredUsers.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={7} className="p-0">
+                  <TableCell colSpan={8} className="p-0">
                     {isNarrowed ? (
                       <EmptyState
                         compact
@@ -397,10 +398,12 @@ export default function UsersList() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredUsers.map((user) => {
+                filteredUsers.map((user, index) => {
                   const remaining = remainingFor(user);
                   return (
                     <TableRow key={user.id}>
+                      {/* Position in the list as shown, so it stays 1..n after sorting/filtering */}
+                      <TableCell className="text-right tabular-nums text-muted-foreground">{index + 1}</TableCell>
                       <TableCell>
                         <div className="flex flex-wrap items-center gap-2">
                           <Link

@@ -71,6 +71,7 @@ export const ms = {
     hoursShort: 'j',
     total: 'Jumlah',
     status: 'Status',
+    rowNumber: 'No.',
     name: 'Nama',
     email: 'Emel',
     department: 'Jabatan',

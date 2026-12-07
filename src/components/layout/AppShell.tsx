@@ -135,8 +135,19 @@ function UserMenu() {
   );
 }
 
-/** Shared app frame for admin and staff pages: fixed sidebar, sticky top bar, content column. */
-export function AppShell({ sections, children }: { sections: NavSection[]; children: ReactNode }) {
+/**
+ * Shared app frame for admin and staff pages: fixed sidebar, sticky top bar, content column.
+ * The column is capped at max-w-7xl; `fullWidth` lets wide tables (the users list) use the whole screen.
+ */
+export function AppShell({
+  sections,
+  fullWidth = false,
+  children,
+}: {
+  sections: NavSection[];
+  fullWidth?: boolean;
+  children: ReactNode;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { t } = useLanguage();
 
@@ -190,7 +201,7 @@ export function AppShell({ sections, children }: { sections: NavSection[]; child
         </header>
 
         <main id="main-content" className="overflow-x-clip px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className={cn('mx-auto', !fullWidth && 'max-w-7xl')}>{children}</div>
         </main>
       </div>
     </div>

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { cn } from '@/lib/utils';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { PageHeader } from '@/components/common/PageHeader';
 import { WindowModeControl } from '@/components/common/WindowModeControl';
@@ -8,6 +7,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Notice } from '@/components/common/Callout';
 import { ToneBadge } from '@/components/common/StatusBadge';
 import { SortableTableHead } from '@/components/common/SortableTableHead';
+import { ClampedText } from '@/components/common/ClampedText';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -260,15 +260,6 @@ export default function ProposedTrainings() {
   const totalProposals = proposals?.length || 0;
   const entertainedCount = proposals?.filter(isConsidered).length || 0;
   const isNarrowed = !!search || (!showMissing && filters.cons !== 'all');
-
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
-  const toggleExpanded = (id: string) =>
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
 
   const renderDeleteAction = (proposalId: string, staffName: string) => (
     <AlertDialog>
@@ -682,7 +673,6 @@ export default function ProposedTrainings() {
                   const title = legacy ? proposal.proposal_1 : proposal.training_title;
                   const considered = legacy ? !!proposal.proposal_1_entertained : !!proposal.is_entertained;
                   const details = proposal.training_details || '';
-                  const expanded = expandedIds.has(proposal.id);
 
                   return (
                     <TableRow key={proposal.id} className="align-top">
@@ -693,21 +683,12 @@ export default function ProposedTrainings() {
                       <TableCell>
                         <div className="font-medium">{title || '—'}</div>
                         {details && (
-                          <>
-                            <p className={cn('mt-1 whitespace-pre-line text-sm text-muted-foreground', !expanded && 'line-clamp-2')}>
-                              {details}
-                            </p>
-                            {details.length > 140 && (
-                              <button
-                                type="button"
-                                onClick={() => toggleExpanded(proposal.id)}
-                                className="mt-1 rounded text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                aria-expanded={expanded}
-                              >
-                                {expanded ? tp.showLess : tp.showMore}
-                              </button>
-                            )}
-                          </>
+                          <ClampedText
+                            text={details}
+                            moreLabel={tp.showMore}
+                            lessLabel={tp.showLess}
+                            className="mt-1 text-sm text-muted-foreground"
+                          />
                         )}
                       </TableCell>
                       <TableCell className="max-w-xs whitespace-pre-line text-sm text-muted-foreground">

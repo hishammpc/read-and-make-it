@@ -21,10 +21,12 @@ import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
 const ADMIN_PIN = '101010';
 
 interface AdminLayoutProps {
+  /** Drop the max-w-7xl cap on the content column (wide tables) */
+  fullWidth?: boolean;
   children: ReactNode;
 }
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
+export default function AdminLayout({ fullWidth, children }: AdminLayoutProps) {
   const { signOut } = useAuth();
   const { t } = useLanguage();
   const [isPinVerified, setIsPinVerified] = useState(false);
@@ -125,5 +127,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     },
   ];
 
-  return <AppShell sections={sections}>{children}</AppShell>;
+  return (
+    <AppShell sections={sections} fullWidth={fullWidth}>
+      {children}
+    </AppShell>
+  );
 }

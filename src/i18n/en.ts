@@ -65,6 +65,7 @@ export const en: Dictionary = {
     hoursShort: 'h',
     total: 'Total',
     status: 'Status',
+    rowNumber: 'No.',
     name: 'Name',
     email: 'Email',
     department: 'Department',

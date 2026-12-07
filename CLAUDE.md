@@ -209,7 +209,7 @@ getRatingLabel(percentage)       // Cemerlang, Bagus, etc.
 
 ### Layouts
 - `AppShell` (`components/layout/AppShell.tsx`) — shared frame: fixed sidebar (stays put on scroll), sticky top bar with BM/EN switch, theme switch and user menu, mobile drawer. Takes `sections: NavSection[]`.
-- `AdminLayout` — PIN gate, then `AppShell` with admin nav. `EmployeeLayout` — `AppShell` with staff nav; "Penilaian kakitangan" only when `useIsSupervisor`.
+- `AdminLayout` — PIN gate, then `AppShell` with admin nav. Content is capped at `max-w-7xl`; pass `fullWidth` for wide tables (users list). `EmployeeLayout` — `AppShell` with staff nav; "Penilaian kakitangan" only when `useIsSupervisor`.
 - `AuthLayout` — split-screen frame for `/auth` and `/admin/login`.
 
 ### Shared components (`components/common/`) — use these, don't hand-roll
@@ -217,6 +217,7 @@ getRatingLabel(percentage)       // Cemerlang, Bagus, etc.
 - `StatCard` (label, value, icon, tone, hint, onClick) — every KPI tile
 - `StatusBadge kind=… status=…` / `ToneBadge tone=…` — every coloured label
 - `EmptyState` (compact inside cards/tables), `PageSkeleton` (dashboard/table/form/detail), `ErrorState`
+- `ClampedText` — long text cut to N lines; the show-more toggle appears only when the text is actually cut (measured, not a character count)
 
 ### Colour
 - Tokens only: `success` / `warning` / `info` / `destructive` each with `-soft` + `-soft-foreground`, plus `primary`, `muted`, `accent` (neutral hover). No raw Tailwind palette classes or hex in pages — they break dark mode.
