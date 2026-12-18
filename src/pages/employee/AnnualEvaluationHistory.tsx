@@ -134,7 +134,7 @@ export default function AnnualEvaluationHistory() {
             </span>
             <div className="min-w-0">
               <p className="text-sm text-muted-foreground">{t.common.supervisor}</p>
-              <p className="font-semibold">{(evaluation.supervisor as any)?.name}</p>
+              <p className="font-semibold">{(evaluation.supervisor as any)?.name || '—'}</p>
               <p className="truncate text-sm text-muted-foreground">{(evaluation.supervisor as any)?.email}</p>
             </div>
           </div>
