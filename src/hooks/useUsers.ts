@@ -323,3 +323,96 @@ export function useSetUserStatus() {
     },
   });
 }
+
+/** What deleting a user takes with them (their own records cascade away) and whether anything blocks it. */
+export interface UserDeletionImpact {
+  trainings: number;
+  trainingHours: number;
+  certificates: number;
+  evaluations: number;
+  annualEvaluations: number;
+  proposals: number;
+  /** Staff who still have this user as their supervisor; the database refuses the delete while any remain. */
+  supervisees: number;
+}
+
+export function useUserDeletionImpact(id: string | null) {
+  return useQuery({
+    queryKey: ['user-deletion-impact', id],
+    enabled: !!id,
+    staleTime: 0,
+    queryFn: async (): Promise<UserDeletionImpact> => {
+      const userId = id as string;
+      const countOf = async (table: 'certificates' | 'evaluations' | 'annual_evaluations' | 'proposed_trainings') => {
+        const { count, error } = await supabase.from(table).select('*', { count: 'exact', head: true }).eq('user_id', userId);
+        if (error) throw error;
+        return count ?? 0;
+      };
+      const [assignments, certificates, evaluations, annualEvaluations, proposals, supervisees] = await Promise.all([
+        fetchAllRows((from, to) =>
+          supabase.from('program_assignments').select('id, programs(hours)').eq('user_id', userId).order('id').range(from, to)
+        ),
+        countOf('certificates'),
+        countOf('evaluations'),
+        countOf('annual_evaluations'),
+        countOf('proposed_trainings'),
+        supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true })
+          .eq('supervisor_id', userId)
+          .then(({ count, error }) => {
+            if (error) throw error;
+            return count ?? 0;
+          }),
+      ]);
+      const trainingHours = (assignments as { programs: { hours: number | null } | null }[]).reduce(
+        (sum, row) => sum + (Number(row.programs?.hours) || 0),
+        0
+      );
+      return {
+        trainings: assignments.length,
+        trainingHours,
+        certificates,
+        evaluations,
+        annualEvaluations,
+        proposals,
+        supervisees,
+      };
+    },
+  });
+}
+
+/** Postgres foreign-key violation: the user is still referenced elsewhere (e.g. as a supervisor or evaluator) */
+const isForeignKeyViolation = (error: unknown) => (error as { code?: string } | null)?.code === '23503';
+
+/**
+ * Permanently delete a user. Their training records, certificates, evaluations, annual evaluations,
+ * proposals and role go with them (ON DELETE CASCADE), so program participant counts drop too.
+ */
+export function useDeleteUser() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { t } = useLanguage();
+
+  return useMutation({
+    mutationFn: async ({ id }: { id: string; name: string }) => {
+      const { error } = await supabase.from('profiles').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: (_, { name }) => {
+      // Hours, participant counts, dashboards and reports all change
+      queryClient.invalidateQueries();
+      toast({
+        title: t.common.success,
+        description: t.adminStaff.users.deleted(name),
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: t.common.errorTitle,
+        description: isForeignKeyViolation(error) ? t.adminStaff.users.deleteBlockedOther : error.message,
+        variant: 'destructive',
+      });
+    },
+  });
+}

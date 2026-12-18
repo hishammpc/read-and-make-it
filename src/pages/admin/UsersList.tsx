@@ -1,6 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useUsersWithTrainingHours, type UserWithTrainingHours } from '@/hooks/useUsers';
+import {
+  useDeleteUser,
+  useUserDeletionImpact,
+  useUsersWithTrainingHours,
+  type UserWithTrainingHours,
+} from '@/hooks/useUsers';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTableSort } from '@/hooks/useTableSort';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
 import { useReturnState } from '@/hooks/useReturnTo';
@@ -33,11 +39,22 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Plus,
   Search,
-  Pencil,
+  Trash2,
+  Loader2,
   Clock,
   Users,
   CheckCircle2,
@@ -103,6 +120,30 @@ export default function UsersList() {
   const { q: searchQuery, year: selectedYear, from: fromMonth, to: toMonth, status: statusFilter, sup: supervisorFilter } = filters;
   const targetFilter = filters.target as TargetFilter;
   const { data: users, isLoading, error } = useUsersWithTrainingHours(parseInt(selectedYear), fromMonth, toMonth);
+  const { user: currentUser } = useAuth();
+
+  // Delete: the dialog first loads what goes with the user and whether anything blocks it
+  const [userToDelete, setUserToDelete] = useState<{ id: string; name: string } | null>(null);
+  const deletionImpact = useUserDeletionImpact(userToDelete?.id ?? null);
+  const deleteUser = useDeleteUser();
+  const impact = deletionImpact.data;
+  const isSelf = !!userToDelete && userToDelete.id === currentUser?.userId;
+  const deleteBlocked = isSelf || (impact?.supervisees ?? 0) > 0;
+  const canConfirmDelete = !!impact && !deleteBlocked && !deleteUser.isPending;
+  const impactLines = impact
+    ? [
+        impact.trainings > 0 && tu.deleteTrainings(impact.trainings, impact.trainingHours),
+        impact.certificates > 0 && tu.deleteCertificates(impact.certificates),
+        impact.evaluations > 0 && tu.deleteEvaluations(impact.evaluations),
+        impact.annualEvaluations > 0 && tu.deleteAnnualEvaluations(impact.annualEvaluations),
+        impact.proposals > 0 && tu.deleteProposals(impact.proposals),
+      ].filter((line): line is string => !!line)
+    : [];
+
+  const confirmDelete = () => {
+    if (!userToDelete || !canConfirmDelete) return;
+    deleteUser.mutate(userToDelete, { onSettled: () => setUserToDelete(null) });
+  };
 
   // Everyone the 40-hour target applies to, for the tiles
   const targetStaff = useMemo(() => (users ?? []).filter((user) => countsTowardTarget(user)), [users]);
@@ -437,12 +478,12 @@ export default function UsersList() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8"
-                          onClick={() => navigate(`/admin/users/${user.id}/edit`, { state: returnState })}
-                          aria-label={tu.editUser(user.name)}
-                          title={tu.editUser(user.name)}
+                          className="h-8 w-8 text-destructive hover:bg-destructive-soft hover:text-destructive"
+                          onClick={() => setUserToDelete({ id: user.id, name: user.name })}
+                          aria-label={tu.deleteUser(user.name)}
+                          title={tu.deleteUser(user.name)}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -459,6 +500,64 @@ export default function UsersList() {
           </p>
         )}
       </div>
+
+      {/* Delete confirmation: lists what goes with the user, or why they can't be deleted */}
+      <AlertDialog
+        open={!!userToDelete}
+        onOpenChange={(open) => {
+          if (!open && !deleteUser.isPending) setUserToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{userToDelete ? tu.deleteTitle(userToDelete.name) : ''}</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                {isSelf ? (
+                  <p className="font-medium text-destructive">{tu.deleteBlockedSelf}</p>
+                ) : deletionImpact.isError ? (
+                  <p className="text-destructive">{tu.deleteCheckFailed}</p>
+                ) : !impact ? (
+                  <p className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {tu.deleteChecking}
+                  </p>
+                ) : impact.supervisees > 0 ? (
+                  <p className="font-medium text-destructive">{tu.deleteBlockedSupervisor(impact.supervisees)}</p>
+                ) : impactLines.length === 0 ? (
+                  <p>{tu.deleteNoRecords}</p>
+                ) : (
+                  <>
+                    <p>{tu.deleteWillRemove}</p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      {impactLines.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                    {impact.trainings > 0 && <p>{tu.deleteParticipantNote}</p>}
+                  </>
+                )}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteUser.isPending}>{t.common.cancel}</AlertDialogCancel>
+            {!deleteBlocked && (
+              <AlertDialogAction
+                onClick={(event) => {
+                  event.preventDefault();
+                  confirmDelete();
+                }}
+                disabled={!canConfirmDelete}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {deleteUser.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t.common.delete}
+              </AlertDialogAction>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }
