@@ -51,7 +51,7 @@ const ms = {
       `Tidak boleh dipadam: pengguna ini penyelia kepada ${count} kakitangan. Tukar penyelia mereka dahulu.`,
     deleteBlockedSelf: 'Anda tidak boleh memadam akaun anda sendiri.',
     deleteBlockedOther:
-      'Pengguna ini tidak boleh dipadam kerana namanya masih digunakan dalam rekod lain (contohnya sebagai penyelia dalam penilaian tahunan atau pemuat naik sijil).',
+      'Pengguna ini tidak boleh dipadam kerana namanya masih digunakan dalam rekod pentadbiran lain (contohnya sebagai pemuat naik sijil atau pencatat kehadiran).',
     deleteCheckFailed: 'Rekod berkaitan tidak dapat disemak. Cuba lagi.',
     deleted: (name: string) => `${name} telah dipadam.`,
   },
@@ -416,7 +416,7 @@ const en: typeof ms = {
       `Can't delete: this user supervises ${count} staff. Change their supervisor first.`,
     deleteBlockedSelf: "You can't delete your own account.",
     deleteBlockedOther:
-      "This user can't be deleted because they are still referenced in other records (for example as supervisor in an annual evaluation or as a certificate uploader).",
+      "This user can't be deleted because they are still referenced in other admin records (for example as a certificate uploader or the person who marked attendance).",
     deleteCheckFailed: "Couldn't check related records. Please try again.",
     deleted: (name: string) => `${name} deleted.`,
   },

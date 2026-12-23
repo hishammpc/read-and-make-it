@@ -183,7 +183,7 @@ export default function AnnualEvaluationResult() {
               </span>
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{t.common.supervisor}</p>
-                <p className="text-lg font-semibold">{(evaluation.supervisor as any)?.name}</p>
+                <p className="text-lg font-semibold">{(evaluation.supervisor as any)?.name || '—'}</p>
                 <p className="break-words text-sm text-muted-foreground">{(evaluation.supervisor as any)?.email}</p>
               </div>
             </div>
