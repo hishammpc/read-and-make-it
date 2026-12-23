@@ -42,6 +42,10 @@ import { CHART_GRID_STROKE, CHART_TICK, SERIES_COLORS } from '@/components/chart
 import { cn } from '@/lib/utils';
 import { formatMalaysianDate } from '@/lib/dateUtils';
 import { rankChipClass, rankRowClass } from '@/lib/status';
+import { useMediaQuery } from '@/hooks/use-media-query';
+
+/** Phone held upright: month names don't fit on the trend chart, so it shows 1–12 instead */
+const PHONE_PORTRAIT_QUERY = '(max-width: 767px) and (orientation: portrait)';
 
 
 // Extended years from 2023 to 2035
@@ -52,6 +56,7 @@ export default function AdminDashboard() {
   const { t } = useLanguage();
   const td = t.dashboard;
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const isPhonePortrait = useMediaQuery(PHONE_PORTRAIT_QUERY);
   const { data: stats, isLoading, error } = useEnhancedAdminDashboard(selectedYear);
 
   if (isLoading) {
@@ -166,7 +171,15 @@ export default function AdminDashboard() {
                 {/* One series: no legend box (the card title names it); solid hairline grid */}
                 <LineChart data={trendData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                   <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
-                  <XAxis dataKey="month" tick={CHART_TICK} tickLine={false} axisLine={{ stroke: 'hsl(var(--border))' }} />
+                  <XAxis
+                    dataKey="month"
+                    tick={CHART_TICK}
+                    tickLine={false}
+                    axisLine={{ stroke: 'hsl(var(--border))' }}
+                    // Phone portrait: 1–12 (every month shown); the tooltip still names the month
+                    interval={isPhonePortrait ? 0 : 'preserveEnd'}
+                    tickFormatter={(value: string, index: number) => (isPhonePortrait ? String(index + 1) : value)}
+                  />
                   <YAxis tick={CHART_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     cursor={{ stroke: 'hsl(var(--border))' }}
