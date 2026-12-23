@@ -9,7 +9,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatCard } from '@/components/common/StatCard';
-import { StatusBadge, ToneBadge } from '@/components/common/StatusBadge';
+import { ToneBadge } from '@/components/common/StatusBadge';
 import { SortableTableHead } from '@/components/common/SortableTableHead';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { PeriodFilter } from '@/components/common/PeriodFilter';
@@ -80,12 +80,12 @@ const remainingFor = (user: UserWithTrainingHours) =>
 
 const USER_SORT: SortAccessors<
   UserWithTrainingHours,
-  'name' | 'email' | 'supervisor' | 'status' | 'hours' | 'remaining'
+  'name' | 'email' | 'supervisor' | 'trainings' | 'hours' | 'remaining'
 > = {
   name: (user) => user.name,
   email: (user) => user.email,
   supervisor: (user) => user.supervisor_name,
-  status: (user) => user.status,
+  trainings: (user) => user.training_count,
   hours: (user) => user.training_hours,
   remaining: remainingFor,
 };
@@ -151,12 +151,19 @@ export default function UsersList() {
   });
 
   const isNarrowed = NARROWING_FILTERS.some((key) => filters[key] !== FILTER_DEFAULTS[key]);
+  // The "active staff" tile and the status box move together: Aktif while the tile is on, back
+  // to all statuses when it goes off
+  const staffTileActive = targetFilter === 'staff';
+  const toggleStaff = () =>
+    setFilters(staffTileActive ? { target: '', status: 'all' } : { target: 'staff', status: 'active' });
   // Target tiles only cover active staff, so they drop an "inactive" status filter
   const toggleTarget = (value: TargetFilter) =>
     setFilters({
       target: targetFilter === value ? '' : value,
-      ...(statusFilter === 'inactive' ? { status: 'all' } : {}),
+      ...(statusFilter === 'inactive' || staffTileActive ? { status: 'all' } : {}),
     });
+  const changeStatus = (status: string) =>
+    setFilters({ status, ...(staffTileActive && status !== 'active' ? { target: '' as TargetFilter } : {}) });
   const inactiveTileActive = statusFilter === 'inactive' && !targetFilter;
   const toggleInactive = () =>
     setFilters(inactiveTileActive ? { status: 'all' } : { status: 'inactive', target: '' as TargetFilter });
@@ -178,6 +185,7 @@ export default function UsersList() {
         Penyelia: user.supervisor_name || '',
         Status: user.status === 'active' ? 'Aktif' : 'Tidak aktif',
         Peranan: user.is_admin ? 'Pentadbir' : 'Kakitangan',
+        [`Latihan (${periodLabel})`]: user.training_count,
         [`Jam latihan (${periodLabel})`]: user.training_hours,
         'Sasaran (jam)': counted ? TRAINING_TARGET_HOURS : '',
         'Baki (jam)': counted ? hoursRemaining(user.training_hours) : '',
@@ -232,8 +240,8 @@ export default function UsersList() {
             icon={Users}
             tone="primary"
             hint={tu.statStaffHint}
-            onClick={() => toggleTarget('staff')}
-            active={targetFilter === 'staff'}
+            onClick={toggleStaff}
+            active={staffTileActive}
           />
           <StatCard
             label={tu.statInactive}
@@ -279,7 +287,7 @@ export default function UsersList() {
 
           <PeriodFilter value={filters} onChange={setFilters} />
 
-          <Select value={statusFilter} onValueChange={(status) => setFilters({ status })}>
+          <Select value={statusFilter} onValueChange={changeStatus}>
             <SelectTrigger className="w-full sm:w-40" aria-label={t.common.status}>
               <SelectValue placeholder={t.common.status} />
             </SelectTrigger>
@@ -331,8 +339,8 @@ export default function UsersList() {
                 <SortableTableHead sortKey="supervisor" sort={sort} onSort={toggleSort}>
                   {t.common.supervisor}
                 </SortableTableHead>
-                <SortableTableHead sortKey="status" sort={sort} onSort={toggleSort}>
-                  {t.common.status}
+                <SortableTableHead sortKey="trainings" sort={sort} onSort={toggleSort} align="right">
+                  <span title={tu.trainingsHint}>{tu.colTrainings}</span>
                 </SortableTableHead>
                 <SortableTableHead sortKey="hours" sort={sort} onSort={toggleSort} align="right">
                   {tu.colHours(selectedYear)}
@@ -406,9 +414,7 @@ export default function UsersList() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{user.email}</TableCell>
                       <TableCell>{user.supervisor_name || '—'}</TableCell>
-                      <TableCell>
-                        <StatusBadge kind="user" status={user.status} />
-                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{user.training_count}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {user.training_hours} {t.common.hoursShort}
                       </TableCell>

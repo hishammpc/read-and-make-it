@@ -22,6 +22,10 @@ export default async function data({ load, row }) {
   });
   await check("start-date year: A'watif 33 h (cross-year program not in 2026)", () =>
     assert.equal(byName["A'watif Raidah Ermansyah"].training_hours, 33));
+  await check("trainings counted per period: A'watif 2 in 2026, Staf Kosong 0", () => {
+    assert.equal(byName["A'watif Raidah Ermansyah"].training_count, 2);
+    assert.equal(byName['Staf Kosong'].training_count, 0);
+  });
   await check('31 Dec 20:00 MYT in 2026, 1 Jan 00:00 MYT not: Aziz 7 h', () =>
     assert.equal(byName['Abdul Aziz Abdul Jalil'].training_hours, 7));
   await check('1,100 bulk assignments all counted (past the 1,000-row cap)', () =>
