@@ -41,15 +41,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatMalaysianDate } from '@/lib/dateUtils';
-import { toneClasses, getComplianceTone } from '@/lib/status';
+import { toneClasses, getComplianceTone, rankChipClass, rankRowClass } from '@/lib/status';
 import { calculatePercentage, getRatingLabel } from '@/lib/annualEvaluationQuestions';
-
-/** Rank chip: #1 solid, #2–3 soft, the rest neutral. */
-function rankChipClass(rank: number) {
-  if (rank === 1) return toneClasses.primary.solid;
-  if (rank <= 3) return toneClasses.primary.soft;
-  return toneClasses.muted.soft;
-}
 
 /** Calm attention cue for pending items: a warning dot with a soft halo (stilled under reduced motion). */
 function AttentionDot({ className }: { className?: string }) {
@@ -308,7 +301,9 @@ export default function EmployeeDashboard() {
                     key={entry.userId}
                     className={cn(
                       'flex items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6',
-                      isCurrentUser && 'bg-primary/5 ring-1 ring-inset ring-primary/20'
+                      rankRowClass(entry.rank),
+                      isCurrentUser && 'ring-1 ring-inset ring-primary/20',
+                      isCurrentUser && !isTop3 && 'bg-primary/5'
                     )}
                   >
                     <span

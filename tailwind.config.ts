@@ -43,6 +43,14 @@ export default {
           soft: "hsl(var(--success-soft))",
           "soft-foreground": "hsl(var(--success-soft-foreground))",
         },
+        rank: {
+          gold: "hsl(var(--rank-gold))",
+          "gold-soft": "hsl(var(--rank-gold-soft))",
+          silver: "hsl(var(--rank-silver))",
+          "silver-soft": "hsl(var(--rank-silver-soft))",
+          bronze: "hsl(var(--rank-bronze))",
+          "bronze-soft": "hsl(var(--rank-bronze-soft))",
+        },
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
