@@ -69,6 +69,14 @@ work in both themes.
     /* Neutral midpoint between success and destructive ("no change"); adjacent ΔE ≥ 19.9 CVD, 25.1 normal */
     --chart-neutral: 220 12% 76%;
 
+    /* Leaderboard top 3 (gold / silver / bronze): solid chip + soft row tint */
+    --rank-gold: 38 92% 50%;
+    --rank-gold-soft: 48 100% 96%;
+    --rank-silver: 215 20% 65%;
+    --rank-silver-soft: 210 40% 96%;
+    --rank-bronze: 21 90% 48%;
+    --rank-bronze-soft: 33 100% 96%;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 30% 12%;
     --sidebar-primary: 222 70% 50%;
@@ -131,6 +139,13 @@ work in both themes.
     --chart-2: 17 70% 50%;
     --chart-grid: 222 14% 19%;
     --chart-neutral: 220 10% 34%;
+
+    --rank-gold: 38 92% 50%;
+    --rank-gold-soft: 32 60% 13%;
+    --rank-silver: 215 16% 47%;
+    --rank-silver-soft: 217 25% 17%;
+    --rank-bronze: 21 90% 48%;
+    --rank-bronze-soft: 20 55% 13%;
 
     --sidebar-background: 222 20% 11%;
     --sidebar-foreground: 220 15% 92%;

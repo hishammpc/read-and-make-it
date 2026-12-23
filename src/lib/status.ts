@@ -116,3 +116,19 @@ export function getComplianceTone(percentage: number): StatusTone {
   if (percentage >= 40) return 'warning';
   return 'danger';
 }
+
+/** Leaderboard rank chip: gold / silver / bronze for the top 3, neutral after. */
+export function rankChipClass(rank: number): string {
+  if (rank === 1) return 'bg-rank-gold text-white';
+  if (rank === 2) return 'bg-rank-silver text-white';
+  if (rank === 3) return 'bg-rank-bronze text-white';
+  return toneClasses.muted.soft;
+}
+
+/** Leaderboard row: tinted background and left edge for the top 3 (same width edge on every row so names line up). */
+export function rankRowClass(rank: number): string {
+  if (rank === 1) return 'border-l-4 border-rank-gold bg-rank-gold-soft';
+  if (rank === 2) return 'border-l-4 border-rank-silver bg-rank-silver-soft';
+  if (rank === 3) return 'border-l-4 border-rank-bronze bg-rank-bronze-soft';
+  return 'border-l-4 border-transparent';
+}

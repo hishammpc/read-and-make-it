@@ -41,18 +41,11 @@ import { ChartTooltipBox } from '@/components/charts/ChartTooltipBox';
 import { CHART_GRID_STROKE, CHART_TICK, SERIES_COLORS } from '@/components/charts/chartTheme';
 import { cn } from '@/lib/utils';
 import { formatMalaysianDate } from '@/lib/dateUtils';
-import { toneClasses } from '@/lib/status';
+import { rankChipClass, rankRowClass } from '@/lib/status';
 
 
 // Extended years from 2023 to 2035
 const YEARS = Array.from({ length: 13 }, (_, i) => 2023 + i);
-
-/** Rank chip: #1 solid, #2–3 soft, the rest neutral. */
-function rankChipClass(rank: number) {
-  if (rank === 1) return toneClasses.primary.solid;
-  if (rank <= 3) return toneClasses.primary.soft;
-  return toneClasses.muted.soft;
-}
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -219,7 +212,7 @@ export default function AdminDashboard() {
               {stats.leaderboard.length > 0 ? (
                 <ol className="divide-y">
                   {stats.leaderboard.map((entry) => (
-                    <li key={entry.userId} className="flex items-center gap-4 px-6 py-3">
+                    <li key={entry.userId} className={cn('flex items-center gap-4 px-6 py-3', rankRowClass(entry.rank))}>
                       <span
                         className={cn(
                           'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums',
@@ -230,7 +223,6 @@ export default function AdminDashboard() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-medium">{entry.name}</div>
-                        <div className="truncate text-xs text-muted-foreground">{entry.department}</div>
                       </div>
                       <div className="text-right">
                         <div className="font-semibold tabular-nums">{entry.hoursCompleted}</div>
