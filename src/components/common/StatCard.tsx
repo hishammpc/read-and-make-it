@@ -24,7 +24,7 @@ interface StatCardProps {
 export function StatCard({ label, value, icon: Icon, tone = 'primary', hint, onClick, active, children, className }: StatCardProps) {
   const content = (
     <>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
         {Icon && (
           <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', toneClasses[tone].soft)}>
@@ -32,13 +32,13 @@ export function StatCard({ label, value, icon: Icon, tone = 'primary', hint, onC
           </span>
         )}
       </div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight">{value}</div>
+      <div className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{value}</div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
       {children && <div className="mt-3">{children}</div>}
     </>
   );
 
-  const base = 'rounded-xl border bg-card p-5 text-left text-card-foreground shadow-card';
+  const base = 'min-w-0 rounded-xl border bg-card p-4 text-left sm:p-5 text-card-foreground shadow-card';
 
   if (onClick) {
     return (

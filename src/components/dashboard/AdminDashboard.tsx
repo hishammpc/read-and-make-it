@@ -102,7 +102,7 @@ export default function AdminDashboard() {
       {stats && (
         <div className="space-y-6">
           {/* KPI cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard
               label={td.admin.totalPrograms}
               value={stats.totalPrograms}
