@@ -62,6 +62,8 @@ export function useUsers() {
 export interface UserWithTrainingHours extends Profile {
   supervisor_id: string | null;
   training_hours: number;
+  /** Trainings (program assignments) in the same period as training_hours */
+  training_count: number;
   supervisor_name: string | null;
   is_admin: boolean;
 }
@@ -117,7 +119,9 @@ export async function fetchUsersWithTrainingHours(
   );
 
   const hoursMap: Record<string, number> = {};
+  const countMap: Record<string, number> = {};
   assignments.forEach((assignment: any) => {
+    countMap[assignment.user_id] = (countMap[assignment.user_id] || 0) + 1;
     if (assignment.programs?.hours) {
       hoursMap[assignment.user_id] = (hoursMap[assignment.user_id] || 0) + assignment.programs.hours;
     }
@@ -126,6 +130,7 @@ export async function fetchUsersWithTrainingHours(
   return users.map((user: any) => ({
     ...user,
     training_hours: hoursMap[user.id] || 0,
+    training_count: countMap[user.id] || 0,
     supervisor_name: user.supervisor_id ? userMap[user.supervisor_id] || null : null,
     is_admin: hasAdminRole(user.user_roles),
   }));
