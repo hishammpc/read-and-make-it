@@ -233,7 +233,7 @@ export default function UsersList() {
 
       <div className="space-y-4">
         {/* Tiles also filter the table: active staff, inactive staff, and the 40-hour target bands */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard
             label={tu.statStaff}
             value={tileValue(targetStaff.length)}
