@@ -38,11 +38,10 @@ import {
   Plus,
   Search,
   Pencil,
-  Clock,
   Users,
   CheckCircle2,
   AlertTriangle,
-  CircleSlash,
+  UserX,
   FileSpreadsheet,
   Upload,
 } from 'lucide-react';
@@ -106,6 +105,7 @@ export default function UsersList() {
 
   // Everyone the 40-hour target applies to, for the tiles
   const targetStaff = useMemo(() => (users ?? []).filter((user) => countsTowardTarget(user)), [users]);
+  const inactiveCount = useMemo(() => (users ?? []).filter((user) => user.status === 'inactive').length, [users]);
   const targetCounts = useMemo(
     () => ({
       met: targetStaff.filter((user) => isTargetMet(user.training_hours)).length,
@@ -150,24 +150,19 @@ export default function UsersList() {
     direction: 'asc',
   });
 
-  const totalTrainingHours = useMemo(
-    () => (users ?? []).reduce((sum, user) => sum + (user.training_hours || 0), 0),
-    [users]
-  );
-
   const isNarrowed = NARROWING_FILTERS.some((key) => filters[key] !== FILTER_DEFAULTS[key]);
-  const toggleTarget = (value: TargetFilter) => setFilters({ target: targetFilter === value ? '' : value });
+  // Target tiles only cover active staff, so they drop an "inactive" status filter
+  const toggleTarget = (value: TargetFilter) =>
+    setFilters({
+      target: targetFilter === value ? '' : value,
+      ...(statusFilter === 'inactive' ? { status: 'all' } : {}),
+    });
+  const inactiveTileActive = statusFilter === 'inactive' && !targetFilter;
+  const toggleInactive = () =>
+    setFilters(inactiveTileActive ? { status: 'all' } : { status: 'inactive', target: '' as TargetFilter });
 
   const hasFromMonth = !!fromMonth && fromMonth !== 'all';
   const hasToMonth = !!toMonth && toMonth !== 'all';
-  const hoursPeriod =
-    hasFromMonth || hasToMonth
-      ? tu.monthRange(
-          hasFromMonth ? t.common.months[parseInt(fromMonth) - 1] : t.common.months[0],
-          hasToMonth ? t.common.months[parseInt(toMonth) - 1] : t.common.months[11],
-          selectedYear
-        )
-      : tu.fullYear(selectedYear);
 
   const handleDownloadCSV = () => {
     const periodLabel =
@@ -229,8 +224,8 @@ export default function UsersList() {
       {header}
 
       <div className="space-y-4">
-        {/* The four target tiles also filter the table */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {/* Tiles also filter the table: active staff, inactive staff, and the 40-hour target bands */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label={tu.statStaff}
             value={tileValue(targetStaff.length)}
@@ -239,6 +234,15 @@ export default function UsersList() {
             hint={tu.statStaffHint}
             onClick={() => toggleTarget('staff')}
             active={targetFilter === 'staff'}
+          />
+          <StatCard
+            label={tu.statInactive}
+            value={tileValue(inactiveCount)}
+            icon={UserX}
+            tone="muted"
+            hint={tu.statInactiveHint}
+            onClick={toggleInactive}
+            active={inactiveTileActive}
           />
           <StatCard
             label={tu.statMet}
@@ -257,22 +261,6 @@ export default function UsersList() {
             hint={tu.shareOfStaff(percentOf(targetCounts.below, targetStaff.length))}
             onClick={() => toggleTarget('below')}
             active={targetFilter === 'below'}
-          />
-          <StatCard
-            label={tu.statNone}
-            value={tileValue(targetCounts.none)}
-            icon={CircleSlash}
-            tone="danger"
-            hint={tu.shareOfStaff(percentOf(targetCounts.none, targetStaff.length))}
-            onClick={() => toggleTarget('none')}
-            active={targetFilter === 'none'}
-          />
-          <StatCard
-            label={tu.statHours}
-            value={isLoading ? <Skeleton className="h-8 w-20" /> : `${totalTrainingHours} ${t.common.hoursShort}`}
-            icon={Clock}
-            tone="info"
-            hint={hoursPeriod}
           />
         </div>
 
