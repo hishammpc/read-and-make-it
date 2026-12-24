@@ -170,7 +170,7 @@ export default function AnnualEvaluations() {
       title={ta.title}
       description={ta.description}
       actions={headerActions}
-      className="lg:hidden"
+      className="lg:hidden phone-ls:hidden"
     />
   );
 
@@ -213,7 +213,7 @@ export default function AnnualEvaluations() {
         {/* Stats Cards */}
         <section className="space-y-3">
           <div className="flex items-center gap-3">
-            <Label htmlFor="stats-year" className="text-sm font-medium text-muted-foreground">
+            <Label htmlFor="stats-year" className="text-sm font-medium text-muted-foreground phone-ls:sr-only">
               {ta.statsYear}
             </Label>
             <Select
@@ -231,7 +231,7 @@ export default function AnnualEvaluations() {
                 ))}
               </SelectContent>
             </Select>
-            <div className="hidden items-center gap-2 lg:ml-auto lg:flex">{headerActions}</div>
+            <div className="hidden items-center gap-2 lg:ml-auto lg:flex phone-ls:ml-auto phone-ls:flex">{headerActions}</div>
           </div>
           {evalStats?.skipped ? (
             <Notice tone="warning" icon={EyeOff}>

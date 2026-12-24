@@ -223,7 +223,7 @@ export default function UsersList() {
       title={tu.title}
       description={tu.description}
       actions={headerActions}
-      className="lg:hidden"
+      className="lg:hidden phone-ls:hidden"
     />
   );
 
@@ -285,7 +285,7 @@ export default function UsersList() {
 
         {/* Filters */}
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-72 phone-ls:w-48">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={tu.searchPlaceholder}
@@ -296,7 +296,11 @@ export default function UsersList() {
             />
           </div>
 
-          <PeriodFilter value={filters} onChange={setFilters} />
+          <PeriodFilter
+            value={filters}
+            onChange={setFilters}
+            afterYear={<div className="hidden phone-ls:block">{createButton}</div>}
+          />
 
           {/* Laptop: add-user button ends the first row; the remaining filters start a new row */}
           <div className="hidden lg:ml-auto lg:block">{createButton}</div>

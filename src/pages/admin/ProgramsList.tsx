@@ -178,7 +178,7 @@ export default function ProgramsList() {
       title={tp.title}
       description={tp.description}
       actions={createButton}
-      className="lg:hidden"
+      className="lg:hidden phone-ls:hidden"
     />
   );
 
@@ -243,8 +243,8 @@ export default function ProgramsList() {
               <FileSpreadsheet className="h-4 w-4" />
               {t.common.downloadCsv}
             </Button>
-            {/* Laptop: "Create program" sits beside "Download CSV" */}
-            <div className="hidden lg:block">{createButton}</div>
+            {/* Laptop and phone sideways: "Create program" sits beside "Download CSV" */}
+            <div className="hidden lg:block phone-ls:block">{createButton}</div>
           </div>
         </div>
 
