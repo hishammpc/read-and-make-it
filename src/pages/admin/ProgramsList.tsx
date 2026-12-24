@@ -178,7 +178,7 @@ export default function ProgramsList() {
       title={tp.title}
       description={tp.description}
       actions={createButton}
-      className="lg:hidden phone-ls:hidden"
+      className="lg:hidden phone-ls:hidden phone-pt:hidden"
     />
   );
 
@@ -211,27 +211,30 @@ export default function ProgramsList() {
 
           <PeriodFilter value={filters} onChange={setFilters} allowAllYears />
 
-          <Select value={typeFilter} onValueChange={(type) => setFilters({ type })}>
-            <SelectTrigger className="w-full sm:w-40" aria-label={t.adminTraining.programForm.trainingType}>
-              <SelectValue placeholder={t.adminTraining.programForm.trainingType} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{tp.allTypes}</SelectItem>
-              <SelectItem value="Local">{typeLabels.Local}</SelectItem>
-              <SelectItem value="International">{typeLabels.International}</SelectItem>
-            </SelectContent>
-          </Select>
+          {/* Upright phone: type and evaluation filters side by side */}
+          <div className="contents phone-pt:flex phone-pt:gap-3">
+            <Select value={typeFilter} onValueChange={(type) => setFilters({ type })}>
+              <SelectTrigger className="w-full sm:w-40 phone-pt:min-w-0 phone-pt:flex-1" aria-label={t.adminTraining.programForm.trainingType}>
+                <SelectValue placeholder={t.adminTraining.programForm.trainingType} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{tp.allTypes}</SelectItem>
+                <SelectItem value="Local">{typeLabels.Local}</SelectItem>
+                <SelectItem value="International">{typeLabels.International}</SelectItem>
+              </SelectContent>
+            </Select>
 
-          <Select value={evaluationFilter} onValueChange={(value) => setFilters({ eval: value })}>
-            <SelectTrigger className="w-full sm:w-44" aria-label={tp.colEvaluation}>
-              <SelectValue placeholder={tp.colEvaluation} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{tp.allEvaluation}</SelectItem>
-              <SelectItem value="required">{t.common.required}</SelectItem>
-              <SelectItem value="not_required">{t.common.notRequired}</SelectItem>
-            </SelectContent>
-          </Select>
+            <Select value={evaluationFilter} onValueChange={(value) => setFilters({ eval: value })}>
+              <SelectTrigger className="w-full sm:w-44 phone-pt:min-w-0 phone-pt:flex-1" aria-label={tp.colEvaluation}>
+                <SelectValue placeholder={tp.colEvaluation} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{tp.allEvaluation}</SelectItem>
+                <SelectItem value="required">{t.common.required}</SelectItem>
+                <SelectItem value="not_required">{t.common.notRequired}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
           <div className="flex items-center gap-2 sm:ml-auto">
             {hasActiveFilters && (
@@ -243,8 +246,8 @@ export default function ProgramsList() {
               <FileSpreadsheet className="h-4 w-4" />
               {t.common.downloadCsv}
             </Button>
-            {/* Laptop and phone sideways: "Create program" sits beside "Download CSV" */}
-            <div className="hidden lg:block phone-ls:block">{createButton}</div>
+            {/* Laptop and phones: "Create program" sits beside "Download CSV" */}
+            <div className="hidden lg:block phone-ls:block phone-pt:block">{createButton}</div>
           </div>
         </div>
 

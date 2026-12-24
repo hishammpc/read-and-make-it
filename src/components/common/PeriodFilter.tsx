@@ -40,9 +40,13 @@ export function PeriodFilter({
   };
 
   return (
-    <>
+    // Upright phone: year and month range share one row; elsewhere the wrapper is layout-transparent
+    <div className="contents phone-pt:flex phone-pt:w-full phone-pt:items-center phone-pt:gap-1.5">
       <Select value={value.year} onValueChange={(year) => onChange({ year })}>
-        <SelectTrigger className="w-full sm:w-32 phone-ls:w-28" aria-label={t.common.year}>
+        <SelectTrigger
+          className="w-full sm:w-32 phone-ls:w-28 phone-pt:w-[72px] phone-pt:shrink-0 phone-pt:px-2"
+          aria-label={t.common.year}
+        >
           <SelectValue placeholder={t.common.year} />
         </SelectTrigger>
         <SelectContent>
@@ -58,9 +62,9 @@ export function PeriodFilter({
       {afterYear}
 
       {!allYears && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 phone-pt:min-w-0 phone-pt:flex-1 phone-pt:gap-1.5">
           <Select value={value.from} onValueChange={setFrom}>
-            <SelectTrigger className="w-full sm:w-40 phone-ls:w-36" aria-label={t.common.fromMonth}>
+            <SelectTrigger className="w-full sm:w-40 phone-ls:w-36 phone-pt:min-w-0 phone-pt:flex-1 phone-pt:px-2" aria-label={t.common.fromMonth}>
               <SelectValue placeholder={t.common.fromMonth} />
             </SelectTrigger>
             <SelectContent>
@@ -73,10 +77,11 @@ export function PeriodFilter({
             </SelectContent>
           </Select>
 
-          <span className="text-sm text-muted-foreground">{t.common.to.toLowerCase()}</span>
+          <span className="text-sm text-muted-foreground phone-pt:hidden">{t.common.to.toLowerCase()}</span>
+          <span aria-hidden="true" className="hidden text-sm text-muted-foreground phone-pt:inline">–</span>
 
           <Select value={value.to} onValueChange={setTo}>
-            <SelectTrigger className="w-full sm:w-40 phone-ls:w-36" aria-label={t.common.toMonth}>
+            <SelectTrigger className="w-full sm:w-40 phone-ls:w-36 phone-pt:min-w-0 phone-pt:flex-1 phone-pt:px-2" aria-label={t.common.toMonth}>
               <SelectValue placeholder={t.common.toMonth} />
             </SelectTrigger>
             <SelectContent>
@@ -90,6 +95,6 @@ export function PeriodFilter({
           </Select>
         </div>
       )}
-    </>
+    </div>
   );
 }

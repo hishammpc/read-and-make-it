@@ -73,7 +73,7 @@ export default function AdminDashboard() {
       value={selectedYear.toString()}
       onValueChange={(value) => setSelectedYear(parseInt(value))}
     >
-      <SelectTrigger className="w-28" aria-label={t.common.year}>
+      <SelectTrigger className="w-28 phone-pt:h-9 phone-pt:w-[76px] phone-pt:px-2" aria-label={t.common.year}>
         <SelectValue placeholder={t.common.year} />
       </SelectTrigger>
       <SelectContent>
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
         title={t.nav.dashboard}
         description={td.admin.description}
         actions={yearSelect}
-        className="lg:hidden phone-ls:hidden"
+        className="lg:hidden phone-ls:hidden phone-pt:hidden"
       />
       <TopBarActions>{yearSelect}</TopBarActions>
     </>
