@@ -322,6 +322,7 @@ export default function ProposedTrainings() {
 
   const header = (
     <PageHeader
+      hideTitle
       title={tp.title}
       description={tp.description}
       actions={

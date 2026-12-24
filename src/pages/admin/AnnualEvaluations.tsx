@@ -142,6 +142,7 @@ export default function AnnualEvaluations() {
 
   const header = (
     <PageHeader
+      hideTitle
       title={ta.title}
       description={ta.description}
       actions={

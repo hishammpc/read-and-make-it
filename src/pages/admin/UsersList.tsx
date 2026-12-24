@@ -199,6 +199,7 @@ export default function UsersList() {
 
   const header = (
     <PageHeader
+      hideTitle
       title={tu.title}
       description={tu.description}
       actions={

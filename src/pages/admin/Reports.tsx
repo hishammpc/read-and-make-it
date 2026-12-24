@@ -684,7 +684,7 @@ export default function Reports() {
 
   return (
     <AdminLayout>
-      <PageHeader title={tr.title} description={tr.description} />
+      <PageHeader hideTitle title={tr.title} />
 
       <Tabs
         value={activeReport}
