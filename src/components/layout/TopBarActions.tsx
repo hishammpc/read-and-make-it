@@ -5,11 +5,12 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 /** Id of the slot in AppShell's top bar, left of the BM/EN switch. */
 export const TOP_BAR_SLOT_ID = 'app-top-bar-slot';
 
-/** Laptop and wider: controls that sit in the top bar instead of above the page (MPC, 2026-12). */
-export const LAPTOP_QUERY = '(min-width: 1024px)';
+/** Laptop and wider, or a phone held sideways: controls that sit in the top bar instead of above the page
+ *  (MPC, 2026-12). Matches the Tailwind `lg` and `phone-ls` screens. */
+export const LAPTOP_QUERY = '(min-width: 1024px), (orientation: landscape) and (max-height: 500px)';
 
 /**
- * Puts page controls (e.g. the dashboard year) into the top bar on laptop screens.
+ * Puts page controls (e.g. the dashboard year) into the top bar on laptop screens and phones held sideways.
  * Renders nothing on smaller screens: the page shows its own copy there.
  */
 export function TopBarActions({ children }: { children: ReactNode }) {

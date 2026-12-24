@@ -292,7 +292,7 @@ export default function Evaluations() {
         title={te.title}
         description={te.description}
         actions={exportButtons}
-        className="lg:hidden"
+        className="lg:hidden phone-ls:hidden"
       />
 
       <div className="space-y-4">
@@ -310,6 +310,18 @@ export default function Evaluations() {
           </div>
 
           <PeriodFilter value={filters} onChange={setFilters} />
+
+          {/* Phone sideways: short CSV / PDF buttons right after the month range */}
+          <div className="hidden items-center gap-2 phone-ls:flex">
+            <Button variant="outline" size="sm" onClick={handleDownloadCSV} disabled={exportDisabled} aria-label={t.common.downloadCsv}>
+              <FileSpreadsheet className="h-4 w-4" />
+              CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleDownloadPDF} disabled={exportDisabled} aria-label={t.common.downloadPdf}>
+              <Download className="h-4 w-4" />
+              PDF
+            </Button>
+          </div>
 
           <div className="flex items-center gap-2">
             <Label htmlFor="evaluation-filter" className="whitespace-nowrap font-normal text-muted-foreground">

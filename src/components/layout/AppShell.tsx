@@ -196,7 +196,7 @@ export function AppShell({
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             {/* Laptop: page controls placed here by <TopBarActions> (e.g. dashboard year) */}
-            <div id={TOP_BAR_SLOT_ID} className="hidden items-center gap-2 lg:mr-2 lg:flex" />
+            <div id={TOP_BAR_SLOT_ID} className="hidden items-center gap-2 lg:mr-2 lg:flex phone-ls:flex" />
             <LanguageSwitch />
             <ThemeToggle />
             <UserMenu />

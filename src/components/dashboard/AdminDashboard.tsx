@@ -94,7 +94,7 @@ export default function AdminDashboard() {
         title={t.nav.dashboard}
         description={td.admin.description}
         actions={yearSelect}
-        className="lg:hidden"
+        className="lg:hidden phone-ls:hidden"
       />
       <TopBarActions>{yearSelect}</TopBarActions>
     </>

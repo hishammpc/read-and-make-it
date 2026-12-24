@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Select,
@@ -17,10 +18,13 @@ export function PeriodFilter({
   value,
   onChange,
   allowAllYears = false,
+  afterYear,
 }: {
   value: Period;
   onChange: (next: Partial<Period>) => void;
   allowAllYears?: boolean;
+  /** Rendered right after the year picker (e.g. a page button that belongs beside the year). */
+  afterYear?: ReactNode;
 }) {
   const { t } = useLanguage();
   const monthOptions = t.common.months.map((label, index) => ({ value: String(index + 1), label }));
@@ -38,7 +42,7 @@ export function PeriodFilter({
   return (
     <>
       <Select value={value.year} onValueChange={(year) => onChange({ year })}>
-        <SelectTrigger className="w-full sm:w-32" aria-label={t.common.year}>
+        <SelectTrigger className="w-full sm:w-32 phone-ls:w-28" aria-label={t.common.year}>
           <SelectValue placeholder={t.common.year} />
         </SelectTrigger>
         <SelectContent>
@@ -51,10 +55,12 @@ export function PeriodFilter({
         </SelectContent>
       </Select>
 
+      {afterYear}
+
       {!allYears && (
         <div className="flex items-center gap-2">
           <Select value={value.from} onValueChange={setFrom}>
-            <SelectTrigger className="w-full sm:w-40" aria-label={t.common.fromMonth}>
+            <SelectTrigger className="w-full sm:w-40 phone-ls:w-36" aria-label={t.common.fromMonth}>
               <SelectValue placeholder={t.common.fromMonth} />
             </SelectTrigger>
             <SelectContent>
@@ -70,7 +76,7 @@ export function PeriodFilter({
           <span className="text-sm text-muted-foreground">{t.common.to.toLowerCase()}</span>
 
           <Select value={value.to} onValueChange={setTo}>
-            <SelectTrigger className="w-full sm:w-40" aria-label={t.common.toMonth}>
+            <SelectTrigger className="w-full sm:w-40 phone-ls:w-36" aria-label={t.common.toMonth}>
               <SelectValue placeholder={t.common.toMonth} />
             </SelectTrigger>
             <SelectContent>
