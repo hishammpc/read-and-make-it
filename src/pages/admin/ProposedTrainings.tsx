@@ -388,7 +388,7 @@ export default function ProposedTrainings() {
                 <CalendarIcon className="h-4 w-4" />
                 {shown.endDate ? tp.periodLabelYear(shown.proposalYear) : tp.periodLabel}
               </p>
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center phone-pt:flex-row phone-pt:items-center">
                 <div className="flex items-center gap-2">
                   <Label htmlFor="proposal-period-start" className="text-xs font-normal text-muted-foreground">
                     {tp.periodStart}
@@ -399,7 +399,7 @@ export default function ProposedTrainings() {
                         id="proposal-period-start"
                         variant="outline"
                         size="sm"
-                        className="w-36 justify-start text-left font-normal"
+                        className="w-36 justify-start text-left font-normal phone-pt:w-[112px] phone-pt:px-2"
                       >
                         <CalendarIcon className="h-3 w-3" />
                         {editPeriodStart ? format(editPeriodStart, 'dd/MM/yyyy') : tp.pickDate}
@@ -426,7 +426,7 @@ export default function ProposedTrainings() {
                         id="proposal-period-end"
                         variant="outline"
                         size="sm"
-                        className="w-36 justify-start text-left font-normal"
+                        className="w-36 justify-start text-left font-normal phone-pt:w-[112px] phone-pt:px-2"
                       >
                         <CalendarIcon className="h-3 w-3" />
                         {editPeriodEnd ? format(editPeriodEnd, 'dd/MM/yyyy') : tp.pickDate}
@@ -510,7 +510,7 @@ export default function ProposedTrainings() {
         </Card>
 
         {/* Stats */}
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3 phone-pt:grid-cols-2 phone-pt:gap-3">
           <StatCard
             label={tp.statTotal}
             value={isLoading ? <Skeleton className="h-8 w-12" /> : totalProposals}

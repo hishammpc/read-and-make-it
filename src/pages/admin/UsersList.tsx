@@ -223,7 +223,7 @@ export default function UsersList() {
       title={tu.title}
       description={tu.description}
       actions={headerActions}
-      className="lg:hidden phone-ls:hidden"
+      className="lg:hidden phone-ls:hidden phone-pt:hidden"
     />
   );
 
@@ -342,6 +342,8 @@ export default function UsersList() {
               <FileSpreadsheet className="h-4 w-4" />
               {t.common.downloadCsv}
             </Button>
+            {/* Upright phone: "Add user" beside "Download CSV" (no Import CSV on phones) */}
+            <div className="hidden phone-pt:block">{createButton}</div>
           </div>
         </div>
 

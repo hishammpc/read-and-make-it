@@ -17,6 +17,8 @@ export default {
       screens: {
         // Phone held sideways (MPC, 2026-12): own button placement, see TopBarActions
         "phone-ls": { raw: "(orientation: landscape) and (max-height: 500px)" },
+        // Phone held upright (MPC, 2026-12)
+        "phone-pt": { raw: "(max-width: 767px) and (orientation: portrait)" },
       },
       fontFamily: {
         sans: ["'Plus Jakarta Sans Variable'", ...defaultTheme.fontFamily.sans],
