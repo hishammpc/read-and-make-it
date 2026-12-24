@@ -271,24 +271,28 @@ export default function Evaluations() {
 
   const exportDisabled = filteredEvaluations.length === 0 || isLoading;
 
+  const exportButtons = (
+    <>
+      <Button variant="outline" onClick={handleDownloadCSV} disabled={exportDisabled}>
+        <FileSpreadsheet className="h-4 w-4" />
+        {t.common.downloadCsv}
+      </Button>
+      <Button variant="outline" onClick={handleDownloadPDF} disabled={exportDisabled}>
+        <Download className="h-4 w-4" />
+        {t.common.downloadPdf}
+      </Button>
+    </>
+  );
+
   return (
     <AdminLayout>
+      {/* Laptop: the export buttons sit in the filter row, level with the response-rate filter */}
       <PageHeader
         hideTitle
         title={te.title}
         description={te.description}
-        actions={
-          <>
-            <Button variant="outline" onClick={handleDownloadCSV} disabled={exportDisabled}>
-              <FileSpreadsheet className="h-4 w-4" />
-              {t.common.downloadCsv}
-            </Button>
-            <Button variant="outline" onClick={handleDownloadPDF} disabled={exportDisabled}>
-              <Download className="h-4 w-4" />
-              {t.common.downloadPdf}
-            </Button>
-          </>
-        }
+        actions={exportButtons}
+        className="lg:hidden"
       />
 
       <div className="space-y-4">
@@ -333,11 +337,14 @@ export default function Evaluations() {
             </SelectContent>
           </Select>
 
-          {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={resetFilters} className="text-muted-foreground sm:ml-auto">
-              {t.common.clearFilters}
-            </Button>
-          )}
+          <div className="flex items-center gap-2 sm:ml-auto">
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters} className="text-muted-foreground">
+                {t.common.clearFilters}
+              </Button>
+            )}
+            <div className="hidden items-center gap-2 lg:flex">{exportButtons}</div>
+          </div>
         </div>
 
         {/* Before/after improvement (programs from 2027) */}

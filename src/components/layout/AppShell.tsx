@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
+import { TOP_BAR_SLOT_ID } from '@/components/layout/TopBarActions';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
@@ -194,6 +195,8 @@ export function AppShell({
           </div>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            {/* Laptop: page controls placed here by <TopBarActions> (e.g. dashboard year) */}
+            <div id={TOP_BAR_SLOT_ID} className="hidden items-center gap-2 lg:mr-2 lg:flex" />
             <LanguageSwitch />
             <ThemeToggle />
             <UserMenu />

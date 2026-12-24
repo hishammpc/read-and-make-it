@@ -197,30 +197,40 @@ export default function UsersList() {
     toast({ title: t.common.success, description: tu.csvDownloaded });
   };
 
+  const importButton = (
+    <Button variant="outline" onClick={() => navigate('/admin/users/bulk-import')}>
+      <Upload className="h-4 w-4" />
+      {tu.importCsv}
+    </Button>
+  );
+  const createButton = (
+    <Button onClick={() => navigate('/admin/users/create')}>
+      <Plus className="h-4 w-4" />
+      {tu.create}
+    </Button>
+  );
+  const headerActions = (
+    <>
+      {importButton}
+      {createButton}
+    </>
+  );
+
+  // Laptop: "Add user" ends the first filter row and "Import CSV" sits beside "Download CSV"
   const header = (
     <PageHeader
       hideTitle
       title={tu.title}
       description={tu.description}
-      actions={
-        <>
-          <Button variant="outline" onClick={() => navigate('/admin/users/bulk-import')}>
-            <Upload className="h-4 w-4" />
-            {tu.importCsv}
-          </Button>
-          <Button onClick={() => navigate('/admin/users/create')}>
-            <Plus className="h-4 w-4" />
-            {tu.create}
-          </Button>
-        </>
-      }
+      actions={headerActions}
+      className="lg:hidden"
     />
   );
 
   if (error) {
     return (
       <AdminLayout fullWidth>
-        {header}
+        <PageHeader hideTitle title={tu.title} description={tu.description} actions={headerActions} />
         <ErrorState message={error.message} />
       </AdminLayout>
     );
@@ -288,6 +298,10 @@ export default function UsersList() {
 
           <PeriodFilter value={filters} onChange={setFilters} />
 
+          {/* Laptop: add-user button ends the first row; the remaining filters start a new row */}
+          <div className="hidden lg:ml-auto lg:block">{createButton}</div>
+          <div aria-hidden="true" className="hidden basis-full lg:block" />
+
           <Select value={statusFilter} onValueChange={changeStatus}>
             <SelectTrigger className="w-full sm:w-40" aria-label={t.common.status}>
               <SelectValue placeholder={t.common.status} />
@@ -319,6 +333,7 @@ export default function UsersList() {
                 {t.common.clearFilters}
               </Button>
             )}
+            <div className="hidden lg:block">{importButton}</div>
             <Button variant="outline" onClick={handleDownloadCSV} disabled={isLoading || filteredUsers.length === 0}>
               <FileSpreadsheet className="h-4 w-4" />
               {t.common.downloadCsv}
