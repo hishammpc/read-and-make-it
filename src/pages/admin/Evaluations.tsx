@@ -274,6 +274,7 @@ export default function Evaluations() {
   return (
     <AdminLayout>
       <PageHeader
+        hideTitle
         title={te.title}
         description={te.description}
         actions={

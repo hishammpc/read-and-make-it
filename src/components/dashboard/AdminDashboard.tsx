@@ -69,6 +69,7 @@ export default function AdminDashboard() {
 
   const header = (
     <PageHeader
+      hideTitle
       title={t.nav.dashboard}
       description={td.admin.description}
       actions={

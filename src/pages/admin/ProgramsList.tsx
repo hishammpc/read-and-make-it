@@ -166,6 +166,7 @@ export default function ProgramsList() {
 
   const header = (
     <PageHeader
+      hideTitle
       title={tp.title}
       description={tp.description}
       actions={

@@ -14,13 +14,27 @@ interface PageHeaderProps {
    *  (with its filters) when the link that opened this page passed `useReturnState()`. */
   backTo?: string;
   backLabel?: string;
+  /** Main menu pages (MPC, 2026-12): no visible title or description, only the actions.
+   *  The title stays as a screen-reader-only h1. */
+  hideTitle?: boolean;
   className?: string;
 }
 
 /** The one page title pattern: optional back link, h1, description, actions. */
-export function PageHeader({ title, description, actions, backTo, backLabel, className }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, backTo, backLabel, hideTitle, className }: PageHeaderProps) {
   const { t } = useLanguage();
   const backHref = useReturnTo(backTo ?? '');
+
+  if (hideTitle) {
+    return (
+      <>
+        <h1 className="sr-only">{title}</h1>
+        {actions && (
+          <div className={cn('mb-6 flex flex-wrap items-center gap-2 sm:justify-end', className)}>{actions}</div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div className={cn('mb-6 space-y-3', className)}>
