@@ -171,7 +171,7 @@ export default function ProgramsList() {
     </Button>
   );
 
-  // Laptop: "Create program" ends the first filter row instead of sitting above the page
+  // Laptop: "Create program" sits beside "Download CSV" instead of above the page
   const header = (
     <PageHeader
       hideTitle
@@ -211,10 +211,6 @@ export default function ProgramsList() {
 
           <PeriodFilter value={filters} onChange={setFilters} allowAllYears />
 
-          {/* Laptop: create button ends the first row; the remaining filters start a new row */}
-          <div className="hidden lg:ml-auto lg:block">{createButton}</div>
-          <div aria-hidden="true" className="hidden basis-full lg:block" />
-
           <Select value={typeFilter} onValueChange={(type) => setFilters({ type })}>
             <SelectTrigger className="w-full sm:w-40" aria-label={t.adminTraining.programForm.trainingType}>
               <SelectValue placeholder={t.adminTraining.programForm.trainingType} />
@@ -247,6 +243,8 @@ export default function ProgramsList() {
               <FileSpreadsheet className="h-4 w-4" />
               {t.common.downloadCsv}
             </Button>
+            {/* Laptop: "Create program" sits beside "Download CSV" */}
+            <div className="hidden lg:block">{createButton}</div>
           </div>
         </div>
 
