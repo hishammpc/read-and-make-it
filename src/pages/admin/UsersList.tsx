@@ -216,7 +216,7 @@ export default function UsersList() {
     </>
   );
 
-  // Laptop: "Add user" ends the first filter row and "Import CSV" sits beside "Download CSV"
+  // Laptop: "Add user" ends the first filter row; no Import CSV on laptops or phones (MPC, 2026-12)
   const header = (
     <PageHeader
       hideTitle
@@ -337,7 +337,6 @@ export default function UsersList() {
                 {t.common.clearFilters}
               </Button>
             )}
-            <div className="hidden lg:block">{importButton}</div>
             <Button variant="outline" onClick={handleDownloadCSV} disabled={isLoading || filteredUsers.length === 0}>
               <FileSpreadsheet className="h-4 w-4" />
               {t.common.downloadCsv}
