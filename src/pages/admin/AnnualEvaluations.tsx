@@ -140,40 +140,44 @@ export default function AnnualEvaluations() {
   const existingYears = new Set(cycles?.map((c) => c.year) || []);
   const availableYearsToCreate = AVAILABLE_YEARS.filter((y) => !existingYears.has(y));
 
+  const headerActions = (
+    <>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setSkipYearValue(null);
+          setShowSkipDialog(true);
+        }}
+        disabled={skippableYears.length === 0}
+      >
+        <EyeOff className="h-4 w-4" />
+        {ta.skipYear}
+      </Button>
+      <Button
+        onClick={() => setShowCreateDialog(true)}
+        disabled={availableYearsToCreate.length === 0 || hasStaffWithoutSupervisors}
+      >
+        <Plus className="h-4 w-4" />
+        {ta.create}
+      </Button>
+    </>
+  );
+
+  // Laptop: these buttons sit on the statistics-year row instead of above the page
   const header = (
     <PageHeader
       hideTitle
       title={ta.title}
       description={ta.description}
-      actions={
-        <>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setSkipYearValue(null);
-              setShowSkipDialog(true);
-            }}
-            disabled={skippableYears.length === 0}
-          >
-            <EyeOff className="h-4 w-4" />
-            {ta.skipYear}
-          </Button>
-          <Button
-            onClick={() => setShowCreateDialog(true)}
-            disabled={availableYearsToCreate.length === 0 || hasStaffWithoutSupervisors}
-          >
-            <Plus className="h-4 w-4" />
-            {ta.create}
-          </Button>
-        </>
-      }
+      actions={headerActions}
+      className="lg:hidden"
     />
   );
 
   if (error) {
     return (
       <AdminLayout>
-        {header}
+        <PageHeader hideTitle title={ta.title} description={ta.description} actions={headerActions} />
         <ErrorState message={error.message} />
       </AdminLayout>
     );
@@ -227,6 +231,7 @@ export default function AnnualEvaluations() {
                 ))}
               </SelectContent>
             </Select>
+            <div className="hidden items-center gap-2 lg:ml-auto lg:flex">{headerActions}</div>
           </div>
           {evalStats?.skipped ? (
             <Notice tone="warning" icon={EyeOff}>

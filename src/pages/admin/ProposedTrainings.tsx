@@ -320,45 +320,49 @@ export default function ProposedTrainings() {
     toast({ title: t.common.success, description: tp.csvDownloaded });
   };
 
+  const headerActions = (
+    <>
+      <Button
+        variant="outline"
+        onClick={handleDownloadCSV}
+        disabled={showMissing ? missingRows.length === 0 : proposalRows.length === 0}
+      >
+        <Download className="h-4 w-4" />
+        {t.common.downloadCsv}
+      </Button>
+      <Select
+        value={selectedYear.toString()}
+        onValueChange={(value) => setSelectedYear(parseInt(value))}
+      >
+        <SelectTrigger className="w-28" aria-label={t.common.year}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {yearOptions.map((year) => (
+            <SelectItem key={year} value={year.toString()}>
+              {year}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </>
+  );
+
+  // Laptop: CSV and year sit at the end of the proposal-period row instead of above the page
   const header = (
     <PageHeader
       hideTitle
       title={tp.title}
       description={tp.description}
-      actions={
-        <>
-          <Button
-            variant="outline"
-            onClick={handleDownloadCSV}
-            disabled={showMissing ? missingRows.length === 0 : proposalRows.length === 0}
-          >
-            <Download className="h-4 w-4" />
-            {t.common.downloadCsv}
-          </Button>
-          <Select
-            value={selectedYear.toString()}
-            onValueChange={(value) => setSelectedYear(parseInt(value))}
-          >
-            <SelectTrigger className="w-28" aria-label={t.common.year}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {yearOptions.map((year) => (
-                <SelectItem key={year} value={year.toString()}>
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </>
-      }
+      actions={headerActions}
+      className="lg:hidden"
     />
   );
 
   if (error) {
     return (
       <AdminLayout>
-        {header}
+        <PageHeader hideTitle title={tp.title} description={tp.description} actions={headerActions} />
         <ErrorState message={error.message} />
       </AdminLayout>
     );
@@ -375,17 +379,17 @@ export default function ProposedTrainings() {
             <div
               role="group"
               aria-labelledby="proposal-period-label"
-              className="flex flex-col gap-4 sm:flex-row sm:items-end"
+              className="flex flex-col gap-4 sm:flex-row sm:items-center"
             >
               <p
                 id="proposal-period-label"
-                className="flex items-center gap-2 text-sm font-medium text-muted-foreground sm:pb-2"
+                className="flex items-center gap-2 text-sm font-medium text-muted-foreground"
               >
                 <CalendarIcon className="h-4 w-4" />
                 {shown.endDate ? tp.periodLabelYear(shown.proposalYear) : tp.periodLabel}
               </p>
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end">
-                <div className="space-y-1">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-2">
                   <Label htmlFor="proposal-period-start" className="text-xs font-normal text-muted-foreground">
                     {tp.periodStart}
                   </Label>
@@ -411,8 +415,8 @@ export default function ProposedTrainings() {
                     </PopoverContent>
                   </Popover>
                 </div>
-                <span aria-hidden="true" className="hidden pb-1 text-muted-foreground sm:inline">—</span>
-                <div className="space-y-1">
+                <span aria-hidden="true" className="hidden px-1 text-muted-foreground sm:inline">—</span>
+                <div className="flex items-center gap-2">
                   <Label htmlFor="proposal-period-end" className="text-xs font-normal text-muted-foreground">
                     {tp.periodEnd}
                   </Label>
@@ -449,6 +453,8 @@ export default function ProposedTrainings() {
                   </Button>
                 )}
               </div>
+              {/* Laptop: CSV and year on the same row as the period dates */}
+              <div className="hidden items-center gap-2 lg:ml-auto lg:flex">{headerActions}</div>
             </div>
 
             {/* Viewing a later year than the saved window: offer to set it up (Dec 1 – end of Feb) */}

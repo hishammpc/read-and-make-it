@@ -164,24 +164,28 @@ export default function ProgramsList() {
     toast({ title: t.common.success, description: tp.csvDownloaded });
   };
 
+  const createButton = (
+    <Button onClick={() => navigate('/dashboard/programs/new')}>
+      <Plus className="h-4 w-4" />
+      {tp.create}
+    </Button>
+  );
+
+  // Laptop: "Create program" ends the first filter row instead of sitting above the page
   const header = (
     <PageHeader
       hideTitle
       title={tp.title}
       description={tp.description}
-      actions={
-        <Button onClick={() => navigate('/dashboard/programs/new')}>
-          <Plus className="h-4 w-4" />
-          {tp.create}
-        </Button>
-      }
+      actions={createButton}
+      className="lg:hidden"
     />
   );
 
   if (error) {
     return (
       <AdminLayout>
-        {header}
+        <PageHeader hideTitle title={tp.title} description={tp.description} actions={createButton} />
         <ErrorState message={error.message} />
       </AdminLayout>
     );
@@ -206,6 +210,10 @@ export default function ProgramsList() {
           </div>
 
           <PeriodFilter value={filters} onChange={setFilters} allowAllYears />
+
+          {/* Laptop: create button ends the first row; the remaining filters start a new row */}
+          <div className="hidden lg:ml-auto lg:block">{createButton}</div>
+          <div aria-hidden="true" className="hidden basis-full lg:block" />
 
           <Select value={typeFilter} onValueChange={(type) => setFilters({ type })}>
             <SelectTrigger className="w-full sm:w-40" aria-label={t.adminTraining.programForm.trainingType}>

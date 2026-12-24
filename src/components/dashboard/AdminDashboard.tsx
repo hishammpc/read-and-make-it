@@ -43,6 +43,7 @@ import { cn } from '@/lib/utils';
 import { formatMalaysianDate } from '@/lib/dateUtils';
 import { rankChipClass, rankRowClass } from '@/lib/status';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { TopBarActions } from '@/components/layout/TopBarActions';
 
 /** Phone held upright: month names don't fit on the trend chart, so it shows 1–12 instead */
 const PHONE_PORTRAIT_QUERY = '(max-width: 767px) and (orientation: portrait)';
@@ -67,29 +68,36 @@ export default function AdminDashboard() {
     );
   }
 
+  const yearSelect = (
+    <Select
+      value={selectedYear.toString()}
+      onValueChange={(value) => setSelectedYear(parseInt(value))}
+    >
+      <SelectTrigger className="w-28" aria-label={t.common.year}>
+        <SelectValue placeholder={t.common.year} />
+      </SelectTrigger>
+      <SelectContent>
+        {YEARS.map((year) => (
+          <SelectItem key={year} value={year.toString()}>
+            {year}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  // Laptop: the year sits in the top bar (left of BM/EN); smaller screens keep it above the page
   const header = (
-    <PageHeader
-      hideTitle
-      title={t.nav.dashboard}
-      description={td.admin.description}
-      actions={
-        <Select
-          value={selectedYear.toString()}
-          onValueChange={(value) => setSelectedYear(parseInt(value))}
-        >
-          <SelectTrigger className="w-28" aria-label={t.common.year}>
-            <SelectValue placeholder={t.common.year} />
-          </SelectTrigger>
-          <SelectContent>
-            {YEARS.map((year) => (
-              <SelectItem key={year} value={year.toString()}>
-                {year}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      }
-    />
+    <>
+      <PageHeader
+        hideTitle
+        title={t.nav.dashboard}
+        description={td.admin.description}
+        actions={yearSelect}
+        className="lg:hidden"
+      />
+      <TopBarActions>{yearSelect}</TopBarActions>
+    </>
   );
 
   // Month axis labels follow the UI language (the hook returns English abbreviations).
