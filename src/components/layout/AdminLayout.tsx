@@ -1,4 +1,4 @@
-import { ReactNode, useState, useEffect } from 'react';
+import { ReactNode, useState } from 'react';
 import {
   LayoutDashboard,
   BookOpen,
@@ -29,17 +29,11 @@ interface AdminLayoutProps {
 export default function AdminLayout({ fullWidth, children }: AdminLayoutProps) {
   const { signOut } = useAuth();
   const { t } = useLanguage();
-  const [isPinVerified, setIsPinVerified] = useState(false);
+  // Read the unlock on the first render: every admin page mounts its own AdminLayout, and starting
+  // from "locked" flashed the PIN screen (and popped up the phone keyboard via autoFocus) on each menu change
+  const [isPinVerified, setIsPinVerified] = useState(() => sessionStorage.getItem('adminPinVerified') === 'true');
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState(false);
-
-  useEffect(() => {
-    // Check if PIN was already verified in this session
-    const verified = sessionStorage.getItem('adminPinVerified');
-    if (verified === 'true') {
-      setIsPinVerified(true);
-    }
-  }, []);
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
