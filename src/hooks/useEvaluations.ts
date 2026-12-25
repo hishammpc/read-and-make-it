@@ -304,39 +304,42 @@ export function useEvaluationsByProgram(year?: number, fromMonth?: string, toMon
 
       const { start: startDate, end: endDate } = getMonthRangeBounds(currentYear, startMonth, currentYear, endMonth);
 
-      // Fetch programs within date range
-      const { data: programs, error: programsError } = await supabase
-        .from('programs')
-        .select(`
-          id,
-          title,
-          start_date_time,
-          end_date_time,
-          notify_for_evaluation,
-          program_assignments(count)
-        `)
-        .gte('start_date_time', startDate)
-        .lt('start_date_time', endDate)
-        .order('start_date_time', { ascending: false });
+      // Programs in the period and their evaluations, fetched together. Evaluations are
+      // matched by their program's start date (same period) instead of listing every
+      // program id in the URL: with ~450 programs that list made a 17 KB request, sent
+      // twice (preflight + read) for every page.
+      const [programsResult, evaluations] = await Promise.all([
+        supabase
+          .from('programs')
+          .select(`
+            id,
+            title,
+            start_date_time,
+            end_date_time,
+            notify_for_evaluation,
+            program_assignments(count)
+          `)
+          .gte('start_date_time', startDate)
+          .lt('start_date_time', endDate)
+          .order('start_date_time', { ascending: false }),
+        // Paginated: a year's evaluations can exceed the 1000-row cap.
+        fetchAllRows((from, to) =>
+          supabase
+            .from('evaluations')
+            .select('*, programs!inner(start_date_time)')
+            .gte('programs.start_date_time', startDate)
+            .lt('programs.start_date_time', endDate)
+            .order('id')
+            .range(from, to)
+        ),
+      ]);
 
+      const { data: programs, error: programsError } = programsResult;
       if (programsError) throw programsError;
 
-      // Fetch all evaluations for these programs
-      const programIds = programs?.map(p => p.id) || [];
-
-      if (programIds.length === 0) {
+      if (!programs || programs.length === 0) {
         return [];
       }
-
-      // Paginated: a year's evaluations can exceed the 1000-row cap.
-      const evaluations = await fetchAllRows((from, to) =>
-        supabase
-          .from('evaluations')
-          .select('*')
-          .in('program_id', programIds)
-          .order('id')
-          .range(from, to)
-      );
 
       // Group evaluations by program and calculate stats
       const result: ProgramEvaluationSummary[] = programs?.map(program => {

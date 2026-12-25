@@ -81,42 +81,44 @@ export async function fetchUsersWithTrainingHours(
 ): Promise<UserWithTrainingHours[]> {
   // Paged reads need a unique tiebreaker in the order, or rows can repeat or go
   // missing between pages
-  const users = await fetchAllRows((from, to) =>
-    supabase
-      .from('profiles')
-      .select(`
-        *,
-        user_roles(role)
-      `)
-      .order('name', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, to)
-  );
+  const startMonth = (fromMonth && fromMonth !== 'all') ? parseInt(fromMonth) : 1;
+  const endMonth = (toMonth && toMonth !== 'all') ? parseInt(toMonth) : 12;
+  const { start: startDate, end: endDate } = getMonthRangeBounds(year, startMonth, year, endMonth);
+
+  // Both reads at once (they used to run one after the other)
+  const [users, assignments] = await Promise.all([
+    fetchAllRows((from, to) =>
+      supabase
+        .from('profiles')
+        .select(`
+          *,
+          user_roles(role)
+        `)
+        .order('name', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+    // `!inner` makes the date filter drop assignments outside the period instead of
+    // returning them with an empty program
+    fetchAllRows((from, to) =>
+      supabase
+        .from('program_assignments')
+        .select(`
+          id,
+          user_id,
+          programs!inner(hours, start_date_time)
+        `)
+        .gte('programs.start_date_time', startDate)
+        .lt('programs.start_date_time', endDate)
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+  ]);
 
   const userMap: Record<string, string> = {};
   users.forEach((user: any) => {
     userMap[user.id] = user.name;
   });
-
-  const startMonth = (fromMonth && fromMonth !== 'all') ? parseInt(fromMonth) : 1;
-  const endMonth = (toMonth && toMonth !== 'all') ? parseInt(toMonth) : 12;
-  const { start: startDate, end: endDate } = getMonthRangeBounds(year, startMonth, year, endMonth);
-
-  // `!inner` makes the date filter drop assignments outside the period instead of
-  // returning them with an empty program
-  const assignments = await fetchAllRows((from, to) =>
-    supabase
-      .from('program_assignments')
-      .select(`
-        id,
-        user_id,
-        programs!inner(hours, start_date_time)
-      `)
-      .gte('programs.start_date_time', startDate)
-      .lt('programs.start_date_time', endDate)
-      .order('id', { ascending: true })
-      .range(from, to)
-  );
 
   const hoursMap: Record<string, number> = {};
   const countMap: Record<string, number> = {};

@@ -106,43 +106,71 @@ async function fetchOverdueEvaluations(startOfYear: string, endOfYear: string) {
 export async function fetchAdminDashboard(selectedYear: number): Promise<EnhancedDashboardStats> {
   const { start: startOfYear, end: endOfYear } = getYearBounds(selectedYear);
 
-  // Get all profiles (paginated to bypass the 1000-row cap)
-  const profiles = await fetchAllRows((from, to) =>
-    supabase
-      .from('profiles')
-      .select('id, name, department, status, user_roles(role)')
-      .order('id')
-      .range(from, to)
-  );
+  const today = new Date().toISOString();
+  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  // Get all programs this year (paginated)
-  const programs = await fetchAllRows((from, to) =>
+  // Every query below is independent, so they all start at once (they used to run one
+  // after another, which made the dashboard wait for each round trip in turn)
+  const [profiles, programs, assignments, upcomingResult, overdueList, allPrograms] = await Promise.all([
+    // All profiles (paginated to bypass the 1000-row cap)
+    fetchAllRows((from, to) =>
+      supabase
+        .from('profiles')
+        .select('id, name, department, status, user_roles(role)')
+        .order('id')
+        .range(from, to)
+    ),
+    // All programs this year (paginated)
+    fetchAllRows((from, to) =>
+      supabase
+        .from('programs')
+        .select('id, title, hours, start_date_time, end_date_time, category')
+        .gte('start_date_time', startOfYear)
+        .lt('start_date_time', endOfYear)
+        .order('id')
+        .range(from, to)
+    ),
+    // All assignments with program data (paginated — this is the set that feeds
+    // hours, participants, monthly trend, department compliance & leaderboard)
+    fetchAllRows((from, to) =>
+      supabase
+        .from('program_assignments')
+        .select(`
+          id,
+          user_id,
+          program_id,
+          status,
+          programs!inner(hours, end_date_time, start_date_time)
+        `)
+        .gte('programs.start_date_time', startOfYear)
+        .lt('programs.start_date_time', endOfYear)
+        .order('id')
+        .range(from, to)
+    ),
+    // Upcoming programs (next 7 days)
     supabase
       .from('programs')
-      .select('id, title, hours, start_date_time, end_date_time, category')
-      .gte('start_date_time', startOfYear)
-      .lt('start_date_time', endOfYear)
-      .order('id')
-      .range(from, to)
-  );
-
-  // Get all assignments with program data (paginated — this is the set that
-  // feeds hours, participants, monthly trend, department compliance & leaderboard)
-  const assignments = await fetchAllRows((from, to) =>
-    supabase
-      .from('program_assignments')
-      .select(`
-        id,
-        user_id,
-        program_id,
-        status,
-        programs!inner(hours, end_date_time, start_date_time)
-      `)
-      .gte('programs.start_date_time', startOfYear)
-      .lt('programs.start_date_time', endOfYear)
-      .order('id')
-      .range(from, to)
-  );
+      .select('*')
+      .gte('start_date_time', today)
+      .lte('start_date_time', nextWeek)
+      .order('start_date_time', { ascending: true })
+      .limit(5),
+    // Overdue evaluations: a secondary panel, so a failure logs and shows an empty
+    // panel rather than taking down the whole dashboard
+    fetchOverdueEvaluations(startOfYear, endOfYear).catch((overdueError) => {
+      console.error('Overdue evaluations query failed:', overdueError);
+      return [] as any[];
+    }),
+    // Every program's start date, for the year picker
+    fetchAllRows((from, to) =>
+      supabase
+        .from('programs')
+        .select('id, start_date_time')
+        .order('id')
+        .range(from, to)
+    ),
+  ]);
+  const upcomingPrograms = upcomingResult.data;
 
 
   // === Calculate Basic KPIs ===
@@ -245,37 +273,7 @@ export async function fetchAdminDashboard(selectedYear: number): Promise<Enhance
     .slice(0, 10)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 
-  // === Upcoming Programs ===
-  const today = new Date().toISOString();
-  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-
-  const { data: upcomingPrograms } = await supabase
-    .from('programs')
-    .select('*')
-    .gte('start_date_time', today)
-    .lte('start_date_time', nextWeek)
-    .order('start_date_time', { ascending: true })
-    .limit(5);
-
-  // === Overdue Evaluations ===
-  // A secondary panel: if its query fails, log it and show an empty panel
-  // rather than taking down the whole dashboard.
-  let overdueList: any[] = [];
-  try {
-    overdueList = await fetchOverdueEvaluations(startOfYear, endOfYear);
-  } catch (overdueError) {
-    console.error('Overdue evaluations query failed:', overdueError);
-  }
-
   // === Available Years ===
-  const allPrograms = await fetchAllRows((from, to) =>
-    supabase
-      .from('programs')
-      .select('id, start_date_time')
-      .order('id')
-      .range(from, to)
-  );
-
   const yearsSet = new Set<number>();
   yearsSet.add(new Date().getFullYear());
   (allPrograms || []).forEach((p: any) => {

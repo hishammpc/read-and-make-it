@@ -48,7 +48,17 @@ import SupervisorEvaluationForm from "./pages/employee/SupervisorEvaluationForm"
 // Proposed Trainings
 import ProposedTrainings from "./pages/admin/ProposedTrainings";
 
-const queryClient = new QueryClient();
+// Data stays fresh for a minute, so moving between menus reuses what was just loaded
+// instead of fetching it all again; changes still refresh it (mutations invalidate).
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const App = () => (
   <ThemeProvider>
