@@ -14,24 +14,32 @@
 
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 200; // Runaway guard: up to 200k rows.
+// After a full first page, later pages are requested this many at a time. Each request
+// costs a network round trip (~0.5 s on a phone), so 5 pages one after another took
+// 2-3 s where two rounds now do.
+const PARALLEL_PAGES = 4;
 
 export async function fetchAllRows<T = any>(
   buildQuery: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: any }>
 ): Promise<T[]> {
-  const rows: T[] = [];
-  let from = 0;
-
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const to = from + PAGE_SIZE - 1;
-    const { data, error } = await buildQuery(from, to);
+  const fetchPage = async (page: number): Promise<T[]> => {
+    const from = page * PAGE_SIZE;
+    const { data, error } = await buildQuery(from, from + PAGE_SIZE - 1);
     if (error) throw error;
+    return data || [];
+  };
 
-    const batch = data || [];
-    rows.push(...batch);
+  const rows: T[] = await fetchPage(0);
+  // A short page means we've reached the end.
+  if (rows.length < PAGE_SIZE) return rows;
 
-    // A short page means we've reached the end.
-    if (batch.length < PAGE_SIZE) break;
-    from += PAGE_SIZE;
+  for (let first = 1; first < MAX_PAGES; first += PARALLEL_PAGES) {
+    const pages = Array.from({ length: Math.min(PARALLEL_PAGES, MAX_PAGES - first) }, (_, i) => first + i);
+    const batches = await Promise.all(pages.map(fetchPage));
+    for (const batch of batches) {
+      rows.push(...batch);
+      if (batch.length < PAGE_SIZE) return rows;
+    }
   }
 
   return rows;
