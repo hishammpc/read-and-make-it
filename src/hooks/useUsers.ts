@@ -138,14 +138,17 @@ export async function fetchUsersWithTrainingHours(
   }));
 }
 
+// Under 'users' so every user mutation's ['users'] invalidation refreshes it
+export const usersWithTrainingHoursKey = (year: number, fromMonth?: string, toMonth?: string) =>
+  ['users', 'with-training-hours', year, fromMonth, toMonth] as const;
+
 export function useUsersWithTrainingHours(
   year: number = new Date().getFullYear(),
   fromMonth?: string,
   toMonth?: string
 ) {
   return useQuery({
-    // Under 'users' so every user mutation's ['users'] invalidation refreshes it
-    queryKey: ['users', 'with-training-hours', year, fromMonth, toMonth],
+    queryKey: usersWithTrainingHoursKey(year, fromMonth, toMonth),
     queryFn: () => fetchUsersWithTrainingHours(year, fromMonth, toMonth),
   });
 }

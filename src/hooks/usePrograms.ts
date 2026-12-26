@@ -169,24 +169,28 @@ export function useDeleteProgram() {
   });
 }
 
-// Get programs with participant counts
+// Programs with participant counts (also prefetched in the background, see usePrefetchAdminPages)
+export const programsWithStatsKey = ['programs-with-stats'] as const;
+
+export async function fetchProgramsWithStats() {
+  // Paginated to bypass the 1000-row cap (each program's participant count
+  // rides along via the aggregate embed).
+  return await fetchAllRows((from, to) =>
+    supabase
+      .from('programs')
+      .select(`
+        *,
+        program_assignments(count)
+      `)
+      .order('start_date_time', { ascending: false })
+      .order('id')
+      .range(from, to)
+  );
+}
+
 export function useProgramsWithStats() {
   return useQuery({
-    queryKey: ['programs-with-stats'],
-    queryFn: async () => {
-      // Paginated to bypass the 1000-row cap (each program's participant count
-      // rides along via the aggregate embed).
-      return await fetchAllRows((from, to) =>
-        supabase
-          .from('programs')
-          .select(`
-            *,
-            program_assignments(count)
-          `)
-          .order('start_date_time', { ascending: false })
-          .order('id')
-          .range(from, to)
-      );
-    },
+    queryKey: programsWithStatsKey,
+    queryFn: fetchProgramsWithStats,
   });
 }

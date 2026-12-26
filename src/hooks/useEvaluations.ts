@@ -294,10 +294,22 @@ export interface ProgramEvaluationSummary {
   notifyForEvaluation: boolean;
 }
 
+export const evaluationsByProgramKey = (year?: number, fromMonth?: string, toMonth?: string) =>
+  ['evaluations-by-program', year, fromMonth, toMonth] as const;
+
 export function useEvaluationsByProgram(year?: number, fromMonth?: string, toMonth?: string) {
   return useQuery({
-    queryKey: ['evaluations-by-program', year, fromMonth, toMonth],
-    queryFn: async () => {
+    queryKey: evaluationsByProgramKey(year, fromMonth, toMonth),
+    queryFn: () => fetchEvaluationsByProgram(year, fromMonth, toMonth),
+  });
+}
+
+/** Training Evaluations page data (also prefetched in the background, see usePrefetchAdminPages) */
+export async function fetchEvaluationsByProgram(
+  year?: number,
+  fromMonth?: string,
+  toMonth?: string
+): Promise<ProgramEvaluationSummary[]> {
       const currentYear = year || new Date().getFullYear();
       const startMonth = (fromMonth && fromMonth !== 'all') ? parseInt(fromMonth) : 1;
       const endMonth = (toMonth && toMonth !== 'all') ? parseInt(toMonth) : 12;
@@ -341,9 +353,17 @@ export function useEvaluationsByProgram(year?: number, fromMonth?: string, toMon
         return [];
       }
 
-      // Group evaluations by program and calculate stats
+      // Group evaluations by program once (filtering the whole list for each program was
+      // ~500k comparisons for a year), then calculate stats
+      const evalsByProgram = new Map<string, any[]>();
+      for (const e of evaluations || []) {
+        const list = evalsByProgram.get(e.program_id);
+        if (list) list.push(e);
+        else evalsByProgram.set(e.program_id, [e]);
+      }
+
       const result: ProgramEvaluationSummary[] = programs?.map(program => {
-        const programEvals = evaluations?.filter(e => e.program_id === program.id) || [];
+        const programEvals = evalsByProgram.get(program.id) || [];
         const totalAssigned = (program.program_assignments as any)?.[0]?.count || 0;
 
         // Calculate average rating from all q1-q5 answers
@@ -389,8 +409,6 @@ export function useEvaluationsByProgram(year?: number, fromMonth?: string, toMon
       }) || [];
 
       return result;
-    },
-  });
 }
 
 // Get evaluation summary for a specific program with question-level breakdown

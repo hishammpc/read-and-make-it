@@ -48,6 +48,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Card } from '@/components/ui/card';
 import { Plus, Eye, Pencil, Trash2, Search, BookOpen, FileSpreadsheet } from 'lucide-react';
+import { useProgressiveRows } from '@/hooks/useProgressiveRows';
 
 type ProgramRow = NonNullable<ReturnType<typeof useProgramsWithStats>['data']>[number];
 
@@ -122,6 +123,8 @@ export default function ProgramsList() {
     key: 'start',
     direction: 'desc',
   });
+  // Draw the first rows at once, the rest right after (see useProgressiveRows)
+  const renderedPrograms = useProgressiveRows(filteredPrograms);
 
   const totalHours = useMemo(
     () => filteredPrograms.reduce((sum, program) => sum + (program.hours || 0), 0),
@@ -317,7 +320,7 @@ export default function ProgramsList() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredPrograms.map((program) => (
+                {renderedPrograms.map((program) => (
                   <TableRow key={program.id}>
                     <TableCell className="max-w-sm">
                       <Link
