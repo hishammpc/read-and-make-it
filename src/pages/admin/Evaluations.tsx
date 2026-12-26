@@ -398,11 +398,11 @@ export default function Evaluations() {
                 />
               )
             ) : (
-              <Table className="min-w-[60.5rem] table-fixed lg:min-w-0 lg:table-auto">
+              <Table className="min-w-[56.5rem] table-fixed lg:min-w-0 lg:table-auto">
                 {/* Below laptop size (lg) the columns have set widths (table-fixed), so the rows drawn after the first 50 (useProgressiveRows) can't widen them and shift the rows already on screen */}
                 <TableHeader>
                   <TableRow>
-                    <SortableTableHead sortKey="program" sort={sort} onSort={toggleSort} className="w-[15rem] lg:w-auto">
+                    <SortableTableHead sortKey="program" sort={sort} onSort={toggleSort} className="w-[11rem] lg:w-auto">
                       {te.colProgram}
                     </SortableTableHead>
                     <SortableTableHead sortKey="participants" sort={sort} onSort={toggleSort} align="right" className="w-[7.5rem] lg:w-auto">

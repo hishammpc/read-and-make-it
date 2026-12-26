@@ -290,11 +290,11 @@ export default function ProgramsList() {
               />
             )
           ) : (
-            <Table className="min-w-[71rem] table-fixed lg:min-w-0 lg:table-auto">
+            <Table className="min-w-[69rem] table-fixed lg:min-w-0 lg:table-auto">
               {/* Below laptop size (lg) the columns have set widths (table-fixed), so the rows drawn after the first 50 (useProgressiveRows) can't widen them and shift the rows already on screen */}
               <TableHeader>
                 <TableRow>
-                  <SortableTableHead sortKey="title" sort={sort} onSort={toggleSort} className="w-[13rem] lg:w-auto">
+                  <SortableTableHead sortKey="title" sort={sort} onSort={toggleSort} className="w-[11rem] lg:w-auto">
                     {tp.colTitle}
                   </SortableTableHead>
                   <SortableTableHead sortKey="start" sort={sort} onSort={toggleSort} className="w-[10rem] lg:w-auto">
