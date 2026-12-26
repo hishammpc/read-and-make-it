@@ -398,28 +398,29 @@ export default function Evaluations() {
                 />
               )
             ) : (
-              <Table>
+              <Table className="min-w-[60.5rem] table-fixed lg:min-w-0 lg:table-auto">
+                {/* Below laptop size (lg) the columns have set widths (table-fixed), so the rows drawn after the first 50 (useProgressiveRows) can't widen them and shift the rows already on screen */}
                 <TableHeader>
                   <TableRow>
-                    <SortableTableHead sortKey="program" sort={sort} onSort={toggleSort}>
+                    <SortableTableHead sortKey="program" sort={sort} onSort={toggleSort} className="w-[15rem] lg:w-auto">
                       {te.colProgram}
                     </SortableTableHead>
-                    <SortableTableHead sortKey="participants" sort={sort} onSort={toggleSort} align="right">
+                    <SortableTableHead sortKey="participants" sort={sort} onSort={toggleSort} align="right" className="w-[7.5rem] lg:w-auto">
                       {te.colParticipants}
                     </SortableTableHead>
-                    <SortableTableHead sortKey="responses" sort={sort} onSort={toggleSort} align="right">
+                    <SortableTableHead sortKey="responses" sort={sort} onSort={toggleSort} align="right" className="w-[8.5rem] lg:w-auto">
                       {te.colResponses}
                     </SortableTableHead>
-                    <SortableTableHead sortKey="rate" sort={sort} onSort={toggleSort} align="right">
+                    <SortableTableHead sortKey="rate" sort={sort} onSort={toggleSort} align="right" className="w-[8.5rem] lg:w-auto">
                       <span title={te.responseRateHint}>{te.colResponseRate}</span>
                     </SortableTableHead>
-                    <SortableTableHead sortKey="result" sort={sort} onSort={toggleSort}>
+                    <SortableTableHead sortKey="result" sort={sort} onSort={toggleSort} className="w-[9rem] lg:w-auto">
                       {te.colResult}
                     </SortableTableHead>
-                    <SortableTableHead sortKey="evaluation" sort={sort} onSort={toggleSort}>
+                    <SortableTableHead sortKey="evaluation" sort={sort} onSort={toggleSort} className="w-[9rem] lg:w-auto">
                       {te.colEvaluation}
                     </SortableTableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="w-[3.5rem] text-right lg:w-auto">
                       <span className="sr-only">{t.common.actions}</span>
                     </TableHead>
                   </TableRow>
@@ -429,7 +430,7 @@ export default function Evaluations() {
                     const rate = responseRate(evaluation);
                     return (
                       <TableRow key={evaluation.programId}>
-                        <TableCell className="max-w-sm">
+                        <TableCell className="max-w-sm break-words">
                           <Link
                             to={`/dashboard/programs/${evaluation.programId}`}
                             state={returnState}

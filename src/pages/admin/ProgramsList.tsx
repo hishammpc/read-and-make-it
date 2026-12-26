@@ -290,31 +290,32 @@ export default function ProgramsList() {
               />
             )
           ) : (
-            <Table>
+            <Table className="min-w-[71rem] table-fixed lg:min-w-0 lg:table-auto">
+              {/* Below laptop size (lg) the columns have set widths (table-fixed), so the rows drawn after the first 50 (useProgressiveRows) can't widen them and shift the rows already on screen */}
               <TableHeader>
                 <TableRow>
-                  <SortableTableHead sortKey="title" sort={sort} onSort={toggleSort}>
+                  <SortableTableHead sortKey="title" sort={sort} onSort={toggleSort} className="w-[13rem] lg:w-auto">
                     {tp.colTitle}
                   </SortableTableHead>
-                  <SortableTableHead sortKey="start" sort={sort} onSort={toggleSort}>
+                  <SortableTableHead sortKey="start" sort={sort} onSort={toggleSort} className="w-[10rem] lg:w-auto">
                     {tp.colStart}
                   </SortableTableHead>
-                  <SortableTableHead sortKey="end" sort={sort} onSort={toggleSort}>
+                  <SortableTableHead sortKey="end" sort={sort} onSort={toggleSort} className="w-[10rem] lg:w-auto">
                     {tp.colEnd}
                   </SortableTableHead>
-                  <SortableTableHead sortKey="hours" sort={sort} onSort={toggleSort} align="right">
+                  <SortableTableHead sortKey="hours" sort={sort} onSort={toggleSort} align="right" className="w-[5.5rem] lg:w-auto">
                     {tp.colHours}
                   </SortableTableHead>
-                  <SortableTableHead sortKey="assigned" sort={sort} onSort={toggleSort} align="right">
+                  <SortableTableHead sortKey="assigned" sort={sort} onSort={toggleSort} align="right" className="w-[7rem] lg:w-auto">
                     {tp.colAssigned}
                   </SortableTableHead>
-                  <SortableTableHead sortKey="type" sort={sort} onSort={toggleSort}>
+                  <SortableTableHead sortKey="type" sort={sort} onSort={toggleSort} className="w-[8rem] lg:w-auto">
                     {tp.colType}
                   </SortableTableHead>
-                  <SortableTableHead sortKey="evaluation" sort={sort} onSort={toggleSort}>
+                  <SortableTableHead sortKey="evaluation" sort={sort} onSort={toggleSort} className="w-[9rem] lg:w-auto">
                     {tp.colEvaluation}
                   </SortableTableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="w-[8.5rem] text-right lg:w-auto">
                     <span className="sr-only">{t.common.actions}</span>
                   </TableHead>
                 </TableRow>
@@ -322,7 +323,7 @@ export default function ProgramsList() {
               <TableBody>
                 {renderedPrograms.map((program) => (
                   <TableRow key={program.id}>
-                    <TableCell className="max-w-sm">
+                    <TableCell className="max-w-sm break-words">
                       <Link
                         to={`/dashboard/programs/${program.id}`}
                         state={returnState}

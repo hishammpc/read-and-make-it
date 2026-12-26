@@ -350,29 +350,30 @@ export default function UsersList() {
         </div>
 
         <Card className="overflow-hidden">
-          <Table>
+          <Table className="min-w-[68rem] table-fixed lg:min-w-0 lg:table-auto">
+            {/* Below laptop size (lg) the columns have set widths (table-fixed), so the rows drawn after the first 50 (useProgressiveRows) can't widen them and shift the rows already on screen */}
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12 text-right">{t.common.rowNumber}</TableHead>
-                <SortableTableHead sortKey="name" sort={sort} onSort={toggleSort}>
+                <TableHead className="w-[3.5rem] text-right lg:w-12">{t.common.rowNumber}</TableHead>
+                <SortableTableHead sortKey="name" sort={sort} onSort={toggleSort} className="w-[13rem] lg:w-auto">
                   {t.common.name}
                 </SortableTableHead>
-                <SortableTableHead sortKey="email" sort={sort} onSort={toggleSort}>
+                <SortableTableHead sortKey="email" sort={sort} onSort={toggleSort} className="w-[15rem] lg:w-auto">
                   {t.common.email}
                 </SortableTableHead>
-                <SortableTableHead sortKey="supervisor" sort={sort} onSort={toggleSort}>
+                <SortableTableHead sortKey="supervisor" sort={sort} onSort={toggleSort} className="w-[13rem] lg:w-auto">
                   {t.common.supervisor}
                 </SortableTableHead>
-                <SortableTableHead sortKey="trainings" sort={sort} onSort={toggleSort} align="right">
+                <SortableTableHead sortKey="trainings" sort={sort} onSort={toggleSort} align="right" className="w-[7rem] lg:w-auto">
                   <span title={tu.trainingsHint}>{tu.colTrainings}</span>
                 </SortableTableHead>
-                <SortableTableHead sortKey="hours" sort={sort} onSort={toggleSort} align="right">
+                <SortableTableHead sortKey="hours" sort={sort} onSort={toggleSort} align="right" className="w-[8rem] lg:w-auto">
                   {tu.colHours(selectedYear)}
                 </SortableTableHead>
-                <SortableTableHead sortKey="remaining" sort={sort} onSort={toggleSort} align="right">
+                <SortableTableHead sortKey="remaining" sort={sort} onSort={toggleSort} align="right" className="w-[7rem] lg:w-auto">
                   <span title={tu.remainingHint}>{tu.colRemaining}</span>
                 </SortableTableHead>
-                <TableHead className="text-right">
+                <TableHead className="w-[3.5rem] text-right lg:w-auto">
                   <span className="sr-only">{t.common.actions}</span>
                 </TableHead>
               </TableRow>
@@ -436,8 +437,8 @@ export default function UsersList() {
                           {user.is_admin && <ToneBadge tone="info">{tu.roleAdmin}</ToneBadge>}
                         </div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{user.email}</TableCell>
-                      <TableCell>{user.supervisor_name || '—'}</TableCell>
+                      <TableCell className="break-all text-muted-foreground lg:break-normal">{user.email}</TableCell>
+                      <TableCell className="break-words">{user.supervisor_name || '—'}</TableCell>
                       <TableCell className="text-right tabular-nums">{user.training_count}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {user.training_hours} {t.common.hoursShort}
