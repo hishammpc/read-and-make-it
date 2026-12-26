@@ -43,6 +43,7 @@ import { Button } from '@/components/ui/button';
 import { Eye, Download, ClipboardCheck, Search, FileSpreadsheet } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { addLogoToPDF } from '@/lib/pdfUtils';
+import { useProgressiveRows } from '@/hooks/useProgressiveRows';
 
 // Official BM month names — used only for the PDF report and file names.
 const MONTHS = [
@@ -136,6 +137,8 @@ export default function Evaluations() {
     key: 'program',
     direction: 'desc',
   });
+  // Draw the first rows at once, the rest right after (see useProgressiveRows)
+  const renderedEvaluations = useProgressiveRows(filteredEvaluations);
 
   const hasActiveFilters = NARROWING_FILTERS.some((key) => filters[key] !== FILTER_DEFAULTS[key] && filters[key] !== 'all');
   const resetFilters = () => clearFilters([...NARROWING_FILTERS]);
@@ -422,7 +425,7 @@ export default function Evaluations() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredEvaluations.map((evaluation) => {
+                  {renderedEvaluations.map((evaluation) => {
                     const rate = responseRate(evaluation);
                     return (
                       <TableRow key={evaluation.programId}>

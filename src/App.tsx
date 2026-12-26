@@ -50,10 +50,12 @@ import ProposedTrainings from "./pages/admin/ProposedTrainings";
 
 // Data stays fresh for a minute, so moving between menus reuses what was just loaded
 // instead of fetching it all again; changes still refresh it (mutations invalidate).
+// Older data is kept for 30 minutes and shown at once on a revisit while it refreshes.
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
+      gcTime: 30 * 60_000,
       refetchOnWindowFocus: false,
       retry: 1,
     },

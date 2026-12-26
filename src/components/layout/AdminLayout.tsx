@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AppShell, type NavSection } from '@/components/layout/AppShell';
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
+import { usePrefetchAdminPages } from '@/hooks/usePrefetchAdminPages';
 
 const ADMIN_PIN = '101010';
 
@@ -34,6 +35,7 @@ export default function AdminLayout({ fullWidth, children }: AdminLayoutProps) {
   const [isPinVerified, setIsPinVerified] = useState(() => sessionStorage.getItem('adminPinVerified') === 'true');
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState(false);
+  usePrefetchAdminPages(isPinVerified);
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();

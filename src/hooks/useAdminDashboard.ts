@@ -103,6 +103,8 @@ async function fetchOverdueEvaluations(startOfYear: string, endOfYear: string) {
     .slice(0, 10);
 }
 
+export const adminDashboardKey = (year: number) => ['enhanced-admin-dashboard', year] as const;
+
 export async function fetchAdminDashboard(selectedYear: number): Promise<EnhancedDashboardStats> {
   const { start: startOfYear, end: endOfYear } = getYearBounds(selectedYear);
 
@@ -306,7 +308,7 @@ export function useEnhancedAdminDashboard(year?: number) {
   const selectedYear = year || new Date().getFullYear();
 
   return useQuery({
-    queryKey: ['enhanced-admin-dashboard', selectedYear],
+    queryKey: adminDashboardKey(selectedYear),
     // Keep the previous year on screen while a newly selected year loads
     placeholderData: keepPreviousData,
     queryFn: () => fetchAdminDashboard(selectedYear),

@@ -55,6 +55,7 @@ import {
   matchesTargetBand,
   type TargetBand,
 } from '@/lib/trainingTarget';
+import { useProgressiveRows } from '@/hooks/useProgressiveRows';
 
 // BM month names for the CSV (exports stay BM regardless of UI language)
 const CSV_MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
@@ -149,6 +150,8 @@ export default function UsersList() {
     key: 'name',
     direction: 'asc',
   });
+  // Draw the first rows at once, the rest right after (see useProgressiveRows)
+  const renderedUsers = useProgressiveRows(filteredUsers);
 
   const isNarrowed = NARROWING_FILTERS.some((key) => filters[key] !== FILTER_DEFAULTS[key]);
   // The "active staff" tile and the status box move together: Aktif while the tile is on, back
@@ -415,7 +418,7 @@ export default function UsersList() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredUsers.map((user, index) => {
+                renderedUsers.map((user, index) => {
                   const remaining = remainingFor(user);
                   return (
                     <TableRow key={user.id}>
